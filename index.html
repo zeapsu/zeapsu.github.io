@@ -1,49 +1,54 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-mode="coherence">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Andry Paez · AI systems + research software</title>
+    <title>Proof of Existence · Andry Paez</title>
     <meta
       name="description"
-      content="Physics grad building AI systems on hardware I can point at. One person, four focuses: AI systems, physics, research software, and robotics."
+      content="Andry Paez, told as eight yes-or-no questions: a fork bomb, four associate degrees, a quantum gas, and a robot at the dining table. Work and CV are one click away."
     />
-    <!-- theme-color mirrors the page grounds (--bg in index.css) -->
-    <meta name="theme-color" content="#d8d0c2" />
-    <!-- apply the saved lights-off choice before first paint (no flash);
-         sits after the meta so it can retint the browser chrome too -->
+    <meta name="author" content="Andry Paez" />
+    <!-- theme-color mirrors the page ground of the active mode (--ground in index.css) -->
+    <meta name="theme-color" content="#ece7dc" />
+    <!-- apply the mode from the URL before first paint so the ground never flashes -->
     <script>
       try {
-        if (localStorage.lightsOff === '1') {
-          document.documentElement.dataset.theme = 'dark'
-          document.querySelector('meta[name="theme-color"]').content = '#0b0a12'
+        if (new URLSearchParams(location.search).get('mode') === 'decoherence') {
+          document.documentElement.dataset.mode = 'decoherence'
+          document.querySelector('meta[name="theme-color"]').content = '#060609'
         }
       } catch (e) {}
     </script>
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://zeapsu.github.io/" />
-    <meta property="og:title" content="Andry Paez · AI systems + research software" />
+    <meta property="og:site_name" content="Proof of Existence" />
+    <meta property="og:title" content="Proof of Existence · Andry Paez" />
     <meta
       property="og:description"
-      content="Physics grad building AI systems on hardware I can point at. One person, four focuses: AI systems, physics, research software, and robotics."
+      content="Andry Paez, told as eight yes-or-no questions: a fork bomb, four associate degrees, a quantum gas, and a robot at the dining table. Work and CV are one click away."
     />
     <meta property="og:image" content="https://zeapsu.github.io/og.png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Proof of Existence, Andry Paez: a portrait drawn in dots beside the bits 01011010." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Andry Paez · AI systems + research software" />
+    <meta name="twitter:title" content="Proof of Existence · Andry Paez" />
     <meta
       name="twitter:description"
-      content="Physics grad building AI systems on hardware I can point at. One person, four focuses: AI systems, physics, research software, and robotics."
+      content="Andry Paez, told as eight yes-or-no questions: a fork bomb, four associate degrees, a quantum gas, and a robot at the dining table. Work and CV are one click away."
     />
     <meta name="twitter:image" content="https://zeapsu.github.io/og.png" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>&#x1F300;</text></svg>"
-    />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
     <div id="root"></div>
+    <noscript>
+      <p style="max-width: 40rem; margin: 4rem auto; padding: 0 1rem; font: 1.1rem/1.6 Georgia, serif">
+        Proof of Existence is Andry Paez's site. It needs JavaScript to render. The CV is at
+        <a href="/resume/Andry_Paez_CV_2026.pdf">/resume/Andry_Paez_CV_2026.pdf</a>.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
