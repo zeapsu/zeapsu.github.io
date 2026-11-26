@@ -295,8 +295,8 @@ export const hardware: { src: string; alt: string; caption: string; w: number; h
     src: jetsonPhoto,
     alt: 'A Jetson Orin Nano Developer Kit, the headless edge box that hosts the Reachy.',
     caption: 'The Jetson Orin Nano that runs it all.',
-    w: 1400,
-    h: 1050,
+    w: 1050,
+    h: 1400,
   },
 ]
 
