@@ -63,7 +63,7 @@ export function ProjectCard({
       </ul>
       {/* The real bench lives with the project it runs (workbench honesty
           rule); shared by the main page and ?plain=1 so they never drift. */}
-      {p.name === 'reachy-console' && <HardwareFigures />}
+      {p.name === 'Reachy Bridge' && <HardwareFigures />}
     </article>
   )
 }

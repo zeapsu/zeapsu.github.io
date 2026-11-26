@@ -1,10 +1,8 @@
 // All site copy lives here so it can be audited line-by-line against
 // ~/Documents/personal/experience.md. Do not add claims that are not in that file.
 import type { JobId } from './jobs'
-import sageShot from '../assets/screenshots/sage.jpg'
+import deltaShot from '../assets/screenshots/delta.png'
 import qaoaShot from '../assets/screenshots/qaoa.png'
-import kalshiShot from '../assets/screenshots/kalshi.jpg'
-import reachyConsoleShot from '../assets/screenshots/reachy-console.jpg'
 import reachyPhoto from '../assets/hardware/reachy.jpg'
 import jetsonPhoto from '../assets/hardware/jetson.jpg'
 
@@ -13,7 +11,7 @@ export const identity = {
   tagline: 'Physics grad who likes building AI systems on hardware I can point at.',
   email: 'andryypaez@gmail.com',
   github: 'https://github.com/zeapsu',
-  linkedin: 'https://www.linkedin.com/in/andry-lloyd-paez-744883252',
+  linkedin: 'https://www.linkedin.com/in/andry-lloyd-paez',
 }
 
 export const research = {
@@ -23,15 +21,16 @@ export const research = {
   // `facts` in full (the stat is aria-hidden decoration of a stated fact).
   pullStat: {
     value: '1,880×',
-    label: 'sine-DVR kinetic-energy operator, 161 s → 0.09 s, verified bit-exact',
+    label: 'sine-DVR kinetic-matrix construction, 161 s to 85.6 ms, bit-identical',
   },
-  body: 'Research assistant in the Dept. of Physics & Astronomy, working on spinor Bose-Einstein condensate simulations with Dr. Hilary Hurst. I build the code that keeps the science running: a CLI and HDF5 pipeline for ground states and Bogoliubov-de Gennes spectra, reproducible environments, and Slurm workflows on the SJSU cluster.',
+  body: "Research assistant in the Dept. of Physics & Astronomy, working on spinor Bose-Einstein condensate simulations under weak measurement and feedback with Dr. Hilary Hurst. I packaged Dr. Hurst's simulator and tools as the quantum_gases Python library and built the Spartan HPC interface for Slurm workflows on the SJSU cluster.",
   facts: [
-    'Vectorized the sine-DVR kinetic-energy operator: 161 s down to 0.09 s at 2048 grid points, a 1,880× speedup verified bit-exact by a benchmark harness',
-    'Validated spinor ground states to machine precision (norm error 2.2e-16) with correct miscible and immiscible domain-wall structure',
-    'Hash-addressed initial-condition catalog with a rebuildable SQLite index and a write-then-index HPC workflow that avoids concurrent-writer contention',
-    'Ran a c2-quench study of spontaneous symmetry breaking with Truncated Wigner vacuum-noise seeding and domain-wall counting, recovering Kibble-Zurek scaling (exponent 1/4)',
-    'Dated technical reports: benchmarks, validations, design recommendations whose conclusions set project defaults',
+    'Investigated weak measurement and feedback control of spin-domain structure in pseudospin-1/2 BEC simulations, with current focus on feedback-driven target-state preparation',
+    'Reduced sine-DVR kinetic-matrix construction from 161 s to 85.6 ms at 2,048 grid points, with bit-identical output',
+    'Checked ground-state normalization to 2e-16 error and recovered expected domain-wall width scaling with interaction strength',
+    'Fitted domain-wall counts versus quench time in vacuum-noise-seeded interaction-quench ensembles and compared the exponent with Kibble-Zurek theory',
+    'Built the notebook-facing Spartan HPC interface (SSH/Slurm submission, job status, validated JSON/HDF5 retrieval) and a rebuildable SQLite catalog',
+    'Presented a poster on spin-domain formation under measurement and feedback at the 2026 APS Far West Section Meeting',
   ],
 }
 
@@ -51,54 +50,51 @@ export interface Project {
 
 export const projects: Project[] = [
   {
-    name: 'reachy-console',
+    name: 'Reachy Bridge',
     jobs: ['robotics', 'ai-systems'],
     blurb:
-      'Control console and voice agent for a Reachy Mini robot on a headless Jetson Orin Nano. Private repo, ask me about it.',
+      'Headless control console for a Reachy Mini robot hosted on a Jetson Orin Nano, built via agentic engineering with coding agents. Private repo, ask me about it.',
     facts: [
-      'FastAPI + vanilla JS control console and in-place app library, with a pure HTTP/WS proxy so the robot daemon stays the single writer to the hardware',
-      'Voice agent: local faster-whisper STT to an LLM with live camera frames for visual questions, then neural TTS with persistent sessions, cancellation, and queued follow-ups',
-      'Real hardware debugging: built webrtcsink from source for arm64, root-caused speaker silence to ALSA card remapping after an OS migration',
+      'Directed coding agents in milestone-scoped lanes, then reviewed and merged each PR and verified changes on the powered robot',
+      'Ported the Jetson-hosted controller from FastAPI to a Rust/axum binary with an embedded React/TypeScript dashboard (61 MB down to ~6 MB RSS)',
+      'Real hardware debugging: built GStreamer webrtcsink from source for ARM64 and fixed silent audio after an OS upgrade via ALSA card mapping and PipeWire volume settings',
+      'Added ARM64 CI and MuJoCo simulator regression tests covering known power, wake, and app-handoff bugs',
     ],
-    image: reachyConsoleShot,
-    imageAlt: 'The reachy-console web UI: live camera feed and robot controls.',
-  },
-  {
-    name: 'Kalshi weather markets',
-    jobs: ['ai-systems', 'swe'],
-    blurb:
-      'ML forecasting and a trading engine for weather prediction markets. Not a profitable bot, and I say so. Private repo, ask me about it.',
-    facts: [
-      'NWS and commercial forecast ingestion, a Gaussian edge model, and stacked LSTM temperature models in PyTorch with per-city artifacts',
-      'A trading engine with bracket parsing and ASOS rounding compensation, plus a Streamlit dashboard',
-    ],
-    image: kalshiShot,
-    imageAlt: 'The Kalshi weather-markets dashboard: market overview.',
-  },
-  {
-    name: 'Sage',
-    jobs: ['ai-systems', 'swe'],
-    blurb: 'Local-first desktop knowledge agent: add sources, chat with citations, generate quizzes and audio narration.',
-    facts: [
-      'Tauri + Next.js + FastAPI + SQLite with embeddings; provider abstraction across OpenAI, Anthropic, DeepSeek, Ollama',
-      '15 months of sustained work, then a deliberate stop. The kill decision and its rationale are in the repo.',
-    ],
-    link: 'https://github.com/zeapsu/Sage',
-    image: sageShot,
-    imageAlt: 'The Sage desktop app home screen: the Tome chat prompt and skill actions (Sources, Report, Quiz, Flashcards, Audio, Chat).',
   },
   {
     name: 'Quantum computing work',
     jobs: ['physicist'],
-    blurb: 'QAOA portfolio optimization and quantum error correction on real hardware.',
+    blurb: 'QAOA portfolio optimization and Shor 9-qubit error correction on IBM Quantum hardware.',
     facts: [
-      'QAOA as a new ansatz family benchmarked against CPLEX on a 31-bond portfolio: 5.6% median objective gap from QAOA alone, 0.02% after about 20 local-search evaluations',
-      "Shor's 9-qubit code run on IBM hardware via Qiskit Runtime, measuring a 36% fidelity improvement",
+      'Added QAOA to an existing portfolio-optimization workflow and benchmarked against CPLEX on a 31-bond problem: 5.6% median gap from QAOA alone, 0.02% after about 20 local-search evaluations',
+      "Implemented Shor's 9-qubit error-correcting code and ran it on IBM Quantum hardware via Qiskit Runtime, improving fidelity from 0.487 unprotected to 0.846 (36 percentage points)",
     ],
-    link: 'https://github.com/zeapsu/Quantum-Portfolio-Optimization',
+    link: 'https://github.com/zeapsu/WISER_Optimization_VG',
     image: qaoaShot,
     imageAlt:
       'QAOA benchmark boxplot: optimizer iterations to last improvement versus circuit depth, p = 1 to 5.',
+  },
+  {
+    name: 'Delta',
+    jobs: ['swe', 'ai-systems'],
+    blurb: 'Self-hosted personal finance app for budgeting, cash flow, and net worth tracking, built with Next.js, Plaid, and Docker.',
+    facts: [
+      'Ships as cosign-signed container images and a Homebrew formula, designed to run cleanly on a home Jetson or Linux box',
+      'Includes an MCP integration layer and synthetic demo mode for safe local inspection and testing',
+    ],
+    link: 'https://github.com/zeapsu/Delta',
+    image: deltaShot,
+    imageAlt: 'Delta personal finance dashboard showing synthetic demo cash flow and net worth overview.',
+  },
+  {
+    name: "Gubba's Porch",
+    jobs: ['swe'],
+    blurb: 'A true-3D 8-bit Zen garden web game with custom Blender assets, cel-shading, dithering, and an autonomous wandering mode.',
+    facts: [
+      'Built custom low-poly 3D assets in Blender with stylized cel-shading and ordered dithering in the browser',
+      'Packaged as a live GitHub Pages web app and installable mobile PWA',
+    ],
+    link: 'https://zeapsu.github.io/gubbas-porch/',
   },
 ]
 
@@ -170,11 +166,8 @@ export const skillTree: { job: JobId; branch: string; skills: string[] }[] = [
       'llama.cpp (ARM64 CUDA source build)',
       'Ollama',
       'quantization-aware selection',
-      'K/I-quants',
-      'LoRA fine-tuning',
-      'KV-cache tradeoffs',
-      'MoE pruning',
-      'ReAct tool loops',
+      'I-quants',
+      'tool calling',
       'MCP',
       'multi-agent review gates',
       'agent harnesses',
@@ -188,11 +181,13 @@ export const skillTree: { job: JobId; branch: string; skills: string[] }[] = [
     skills: [
       'Python',
       'TypeScript',
-      'Rust (Tauri)',
+      'Rust (axum/Tauri)',
       'C/C++',
       'FastAPI',
       'Next.js/React',
       'WebSockets/SSE',
+      'Docker',
+      'SQLite',
       'CI',
       'pytest',
       'Playwright-driven verification',
@@ -207,7 +202,8 @@ export const skillTree: { job: JobId; branch: string; skills: string[] }[] = [
       'Jetson Orin Nano',
       'GStreamer',
       'ALSA/PipeWire',
-      'kernel-driver debugging',
+      'MuJoCo sim testing',
+      'systemd',
       'ESP32 firmware',
     ],
   },
@@ -232,6 +228,10 @@ export const achievementGroups: { label: string; items: Achievement[] }[] = [
     items: [
       { title: 'Dean’s Scholar', detail: 'Fall 2024 and Fall 2025' },
       { title: 'Sigma Pi Sigma', detail: 'Physics honor society (AIP/SPS), lifetime member, 2026' },
+      {
+        title: 'APS Far West Poster',
+        detail: 'Domain Formation under Measurement and Feedback in a pseudospin-1/2 BEC, Oct 2026',
+      },
     ],
   },
   {
@@ -305,5 +305,5 @@ export const hardware: { src: string; alt: string; caption: string; w: number; h
 export const about = {
   eyebrow: 'about',
   title: 'Off the clock',
-  body: 'Away from the keyboard: Marvel and scary movies, souls-like games, pickleball, judo (one tournament, zero wins, undeterred), and time with family and the cats. Music runs all day: R&B, UK garage, EDM, dubstep, jazz, classical, JRPG soundtracks. I genuinely enjoy grocery shopping.',
+  body: 'Away from the keyboard: fishing, combat sports, occasional MMOs, souls-like games, Marvel and scary movies, pickleball, and time with family and the cats. Music runs all day: R&B, UK garage, EDM, dubstep, jazz, classical, JRPG soundtracks. I genuinely enjoy grocery shopping.',
 }
