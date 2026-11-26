@@ -1,1550 +1,1166 @@
-/* Flat portfolio surface: one identity, four facets. Dark editorial base,
-   Spectral (serif display/body) + IBM Plex Mono (labels). A single accent
-   tracks the active focus; the four :root[data-job] blocks below are the only
-   place palette hexes live and stay in sync with jobs.ts (jobs.selfcheck). */
-
-/* Registering --accent as a real color lets it transition smoothly as the
-   active focus changes (the "accent breathes" effect). */
-@property --accent {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #b48cff;
-}
-@property --accent-dim {
-  syntax: '<color>';
-  inherits: true;
-  initial-value: #6b4a9e;
-}
-/* the NOW pull-stat's counting readout: an integer custom property animated
-   by k-count and read by .stat-live's ::before counter. Must inherit: the
-   animation runs on the element but the counter renders on its ::before */
-@property --num {
-  syntax: '<integer>';
-  inherits: true;
-  initial-value: 0;
-}
-
+/* Tokens. Each mode owns one page ground; the hexes here are the only place
+   colours are defined (the canvas reads them back), and the selfcheck keeps
+   --ground in step with content/site.ts and index.html. */
 :root {
-  --bg: #0b0a12;
-  --bg-raise: #12111c;
-  --ink: #f2eefb;
-  --muted: #bcb4d2;
-  --faint: #8f88a6;
-  --line: rgba(180, 172, 205, 0.14);
-  --line-strong: rgba(180, 172, 205, 0.28);
-  --accent: #b48cff;
-  --accent-dim: #6b4a9e;
-  /* accent when used AS text: full accent on dark, inked-down on paper */
-  --accent-ink: var(--accent);
-  --gutter: clamp(1.25rem, 5vw, 3rem);
-  --column: 68rem;
+  --serif: 'Spectral', Georgia, 'Times New Roman', serif;
+  --sans: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --gutter: clamp(1.25rem, 5vw, 5.5rem);
+  --mast: 3.5rem;
+  --rail: 2.75rem;
+  --measure: 34rem;
 }
 
-/* Themes are per-section: each panel carries data-theme and the CSS vars
-   scope to its subtree; slanted dividers separate the alternating sheets.
-   The light bg matches the portrait's wall (#d8d0c2, sampled) so the photo
-   blends into the hero and the off-white leaves headroom for white light. */
-[data-theme='light'] {
-  --bg: #d8d0c2;
-  --bg-raise: #e4ddd0;
-  --ink: #191524;
-  --muted: #443e53;
-  --faint: #635d70;
-  --line: rgba(35, 28, 55, 0.18);
-  --line-strong: rgba(35, 28, 55, 0.34);
-  --accent-ink: color-mix(in srgb, var(--accent) 52%, #241d33);
-}
-[data-theme='dark'] {
-  --bg: #0b0a12;
-  --bg-raise: #12111c;
-  --ink: #f2eefb;
-  --muted: #bcb4d2;
-  --faint: #8f88a6;
-  --line: rgba(180, 172, 205, 0.14);
-  --line-strong: rgba(180, 172, 205, 0.28);
-  --accent-ink: var(--accent);
+:root[data-mode='coherence'] {
+  --ground: #ece7dc;
+  --ink: #17140f;
+  --ink-2: #4b453b;
+  --ink-3: #7a7163;
+  --rule: #d2cab9;
+  --accent: #b8321a;
+  --field: #1c1813;
+  color-scheme: light;
 }
 
-/* Per-focus accents. Order and hexes mirror jobs.ts; the selfcheck asserts each
-   block carries its focus's palette. */
-:root[data-job='physicist'] {
-  --accent: #4fd8c8;
-  --accent-dim: #1e6f8f;
-}
-:root[data-job='ai-systems'] {
-  --accent: #b48cff;
-  --accent-dim: #6b4a9e;
-}
-:root[data-job='swe'] {
-  --accent: #f0a848;
-  --accent-dim: #9a6a2a;
-}
-:root[data-job='robotics'] {
-  --accent: #ff7a45;
-  --accent-dim: #9e4a26;
+:root[data-mode='decoherence'] {
+  --ground: #060609;
+  --ink: #f1ebdf;
+  --ink-2: #b9b3a8;
+  --ink-3: #807b73;
+  --rule: #2a2931;
+  --accent: #ff5a3c;
+  --cool: #46d8e8;
+  --field: #f3ede0;
+  color-scheme: dark;
 }
 
-* {
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
-html,
-body,
-#root {
-  margin: 0;
-  min-height: 100%;
-}
-
 html {
-  background: var(--bg);
-  transition:
-    --accent 600ms ease,
-    --accent-dim 600ms ease,
-    background 700ms ease;
+  background: var(--ground);
+  color: var(--ink);
+  transition: background-color 0.7s ease;
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: calc(var(--mast) + 1.5rem);
 }
 
 body {
-  color: var(--ink);
-  font-family: 'Spectral', Georgia, serif;
-  font-weight: 300;
-  line-height: 1.65;
-  -webkit-font-smoothing: antialiased;
+  margin: 0;
+  font: 400 1.125rem/1.65 var(--serif);
   text-rendering: optimizeLegibility;
-  transition: color 700ms ease;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
-/* A quiet accent wash behind the top of the page; breathes with the focus. */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0 0 auto 0;
-  height: 70vh;
-  z-index: -1;
-  pointer-events: none;
-  background: radial-gradient(
-    120% 80% at 78% 0%,
-    color-mix(in srgb, var(--accent) 12%, transparent),
-    transparent 60%
-  );
-  transition: background 600ms ease;
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote,
+pre {
+  margin: 0;
 }
 
-::selection {
-  background: var(--accent);
-  color: var(--bg);
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
 a {
-  color: var(--accent-ink);
-  text-decoration: none;
-  border-bottom: 1px solid color-mix(in srgb, var(--accent-ink) 36%, transparent);
-  transition:
-    color 160ms ease,
-    border-color 160ms ease;
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  transition: text-decoration-color 0.2s, color 0.2s;
 }
+
 a:hover {
-  border-bottom-color: var(--accent);
+  color: var(--accent);
+  text-decoration-color: currentColor;
 }
-a:focus-visible {
+
+:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
   border-radius: 2px;
 }
 
-h1,
-h2,
-h3 {
-  font-weight: 300;
-  line-height: 1.12;
-  letter-spacing: -0.015em;
-  margin: 0 0 0.7rem;
-  color: var(--ink);
-}
-h2 {
-  font-size: clamp(1.7rem, 3.4vw, 2.5rem);
+::selection {
+  background: var(--accent);
+  color: var(--ground);
 }
 
-/* Section headings "catch the light": a one-shot accent glint sweeps across
-   the text as the heading enters view (class added by reveal.ts). */
-.panel h2 {
-  opacity: 0.3;
-  background: linear-gradient(100deg, var(--ink) 46%, var(--accent) 50%, var(--ink) 54%) 100% 0 /
-    300% 100% no-repeat;
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-}
-.panel h2.in-view {
-  animation: catch-light 900ms ease-out both;
-}
-@keyframes catch-light {
-  from {
-    background-position-x: 100%;
-    opacity: 0.2;
-  }
-  to {
-    background-position-x: 0%;
-    opacity: 1;
-  }
-}
-h3 {
-  font-size: 1.2rem;
-}
-
-p,
-li {
-  color: var(--muted);
-  max-width: 64ch;
-}
-
-.eyebrow {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.72rem;
-  font-weight: 500;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--faint);
-  margin: 0 0 1rem;
-}
-
-/* ---------- hero: the prism ---------- */
-
-.hero {
-  position: relative;
-  /* Full-bleed box (the beam canvas must paint the whole viewport width —
-     a centered max-width column leaves visible seams against the raw bg on
-     wide screens) with the content still centered in an 88rem column. */
-  padding: clamp(2rem, 6vw, 4rem) calc(max(0px, (100vw - 88rem) / 2) + var(--gutter))
-    clamp(2.5rem, 6vw, 4rem);
-  min-height: 92svh;
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, auto) minmax(0, auto);
-  gap: clamp(2rem, 4vw, 4.5rem);
-  align-items: center;
-}
-
-/* Layer 1: the static beam composition. Decorative; buttons carry semantics. */
-.hero-svg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-}
-.hero > :not(.hero-svg):not(.beam-canvas):not(.scroll-cue) {
-  position: relative;
-  z-index: 1;
-}
-
-/* Layer 2: volumetric light. Opaque: the shader paints the page background
-   plus the light itself (no blend mode — the sticky hero's stacking context
-   would isolate one from the page and leave seams). */
-.beam-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-  z-index: 0;
-}
-.beam {
-  transition: opacity 400ms ease;
-}
-.beam-entry {
-  opacity: 0.9;
-}
-.beam-active {
-  opacity: 1;
-}
-.beam-idle {
-  opacity: 0.45;
-}
-.beam-dim {
-  opacity: 0.18;
-}
-
-/* The portrait is the prism: a parallelogram face the light passes through.
-   drop-shadow (not box-shadow) so the glow follows the clipped shape. */
-.prism-photo {
-  width: clamp(14rem, 22vw, 19rem);
-  aspect-ratio: 3 / 4;
-  clip-path: polygon(8% 0, 100% 0, 92% 100%, 0 100%);
-  filter: drop-shadow(0 22px 40px color-mix(in srgb, var(--accent) 35%, transparent));
-  transition: filter 600ms ease;
-}
-.prism-photo img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 30%;
-}
-
-/* Beam-end role buttons: the filter. Each wears its own wavelength. */
-.beam-btns {
-  display: flex;
-  flex-direction: column;
-  gap: 1.15rem;
-  justify-self: end;
-}
-/* Bare text at the beam's end — the light terminates in a word, not a box. */
-.beam-btn {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.84rem;
-  letter-spacing: 0.03em;
-  text-align: left;
-  color: var(--muted);
-  background: none;
-  border: none;
-  padding: 0.2rem 0;
-  cursor: pointer;
-  text-decoration: none;
-  text-underline-offset: 6px;
-  transition:
-    color 180ms ease,
-    text-shadow 400ms ease;
-  /* a dark bed so the words stay crisp inside the volumetric glow */
-  text-shadow:
-    0 0 6px rgba(8, 7, 14, 0.95),
-    0 0 14px rgba(8, 7, 14, 0.8);
-}
-.beam-btn:hover,
-.beam-btn.active,
-.beam-btn.locked {
-  color: var(--facet);
-}
-.beam-btn.locked {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-}
-/* until a role is locked, hovering borrows the locked underline as a
-   "this is selectable" hint; once locked, the underline means locked only */
-.beam-btns:not(:has(.locked)) .beam-btn:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-}
-/* the idle cycle's current role glows a little on top of the dark bed */
-.beam-btn.lit {
-  color: var(--facet);
-  text-shadow:
-    0 0 6px rgba(8, 7, 14, 0.95),
-    0 0 14px rgba(8, 7, 14, 0.8),
-    0 0 16px color-mix(in srgb, var(--facet) 80%, transparent);
-}
-[data-theme='light'] .beam-btn:hover,
-[data-theme='light'] .beam-btn.active,
-[data-theme='light'] .beam-btn.locked,
-[data-theme='light'] .beam-btn.lit {
-  color: color-mix(in srgb, var(--facet) 42%, #17121f);
-}
-[data-theme='light'] .beam-btn.lit {
-  text-shadow:
-    0 0 6px rgba(216, 208, 194, 0.95),
-    0 0 14px rgba(216, 208, 194, 0.8),
-    0 0 16px color-mix(in srgb, var(--facet) 80%, transparent);
-}
-[data-theme='light'] .beam-btn {
-  color: #2e2940;
-  /* paper-colored bed: crisp inside the beam glow without a whitish halo */
-  text-shadow:
-    0 0 6px rgba(216, 208, 194, 0.95),
-    0 0 14px rgba(216, 208, 194, 0.8);
-}
-[data-theme='light'] .prism-photo {
-  /* the wall matches the page bg; a hard shadow would break the blend */
-  filter: drop-shadow(0 16px 30px rgba(30, 24, 50, 0.18));
-}
-.beam-btn:focus-visible {
-  outline: 2px solid var(--facet);
-  outline-offset: 3px;
-  border-radius: 2px;
-}
-
-/* Scroll cue: a bare drawn chevron, nudging that there's more below. */
-.scroll-cue {
-  position: absolute;
-  bottom: 1.5rem;
-  left: 50%;
-  translate: -50%;
-  pointer-events: none;
-  stroke: var(--muted);
-  stroke-width: 1.8;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  animation: cue-drift 2s ease-in-out infinite alternate;
-}
-@keyframes cue-drift {
-  from {
-    translate: -50% 0;
-    opacity: 0.4;
-  }
-  to {
-    translate: -50% 6px;
-    opacity: 0.9;
-  }
-}
-
-/* Mid widths: the role word wraps instead of running under the photo. */
-@media (max-width: 1140px) {
-  .role {
-    white-space: normal;
-  }
-}
-
-.lead {
-  font-size: clamp(2.4rem, 6vw, 4.2rem);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  margin: 0.2rem 0 1.1rem;
-  max-width: 18ch;
-}
-/* The role sentence: its own line, scaled so the longest role ("AI Systems
-   Engineering") holds one line down to 1141px — switching roles never rewraps. */
-.role-line {
-  display: block;
-  font-size: 0.5em;
-  margin-top: 0.22em;
-  letter-spacing: -0.01em;
-}
-.role-slot {
-  display: inline-block;
-  vertical-align: baseline;
-}
-.role {
-  display: inline-block;
-  white-space: nowrap;
-  color: var(--facet, var(--accent));
-  font-style: italic;
-  animation: role-in 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-[data-theme='light'] .role {
-  color: color-mix(in srgb, var(--facet, var(--accent)) 55%, #241d33);
-}
-@keyframes role-in {
-  from {
-    opacity: 0;
-    transform: translateY(0.3em);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.lead-tagline {
-  font-size: clamp(1.05rem, 1.6vw, 1.3rem);
-  color: var(--muted);
-  max-width: 44ch;
-  margin: 0 0 1.8rem;
-  min-height: 4.8em; /* reserve 3 lines (the tallest tagline) so role swaps never jump the links row */
-  animation: tagline-in 420ms ease both;
-}
-@keyframes tagline-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 1.2rem;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.85rem;
-}
-
-/* ---------- content column ---------- */
-
-.panels {
-  position: relative;
-  max-width: none;
-  padding-inline: 0;
-}
-
-/* Each section is an opaque themed sheet with a slanted top edge (the
-   divider); on desktop the sheets stack: each pins (tall ones after
-   scrolling through — see --stick-top in reveal.ts) while the next slides
-   over it. */
-.panels .panel {
-  --slant: clamp(2.2rem, 6vw, 5rem);
-  position: relative;
-  background: var(--bg);
-  /* the lights toggle flips each sheet's theme; fade the ground */
-  transition: background-color 350ms ease;
-  border-top: none;
-  clip-path: polygon(0 0, 100% var(--slant), 100% 100%, 0 100%);
-  padding-top: calc(clamp(2.8rem, 6vw, 4.6rem) + var(--slant));
-  padding-inline: max(var(--gutter), calc((100vw - var(--column)) / 2));
-}
-.panels section.panel:nth-of-type(even) {
-  clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%);
-}
-/* whole-panel fade is replaced by per-section choreography below */
-.panels .panel.reveal {
-  opacity: 1;
-  transform: none;
-}
-@media (min-width: 781px) {
-  .hero {
-    position: sticky;
-    top: 0;
-  }
-  .panels .panel {
-    position: sticky;
-    top: var(--stick-top, 0px);
-    min-height: 100svh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-  /* Two-column sheet: a wide content column plus an aside (e.g. the pull
-     stat) pinned into the second column, vertically centered against it. */
-  .panels .panel.panel-split {
-    display: grid;
-    grid-template-columns: minmax(0, 520px) 1fr;
-    column-gap: clamp(2.5rem, 6vw, 5rem);
-    align-content: center;
-  }
-  .panel-split > * {
-    grid-column: 1;
-  }
-  .panel-split > .panel-aside {
-    grid-column: 2;
-    grid-row: 1 / span var(--aside-span, 6);
-    align-self: center;
-    justify-self: center;
-  }
-  .panel-split .pull-stat-value {
-    font-size: clamp(4.5rem, 10vw, 9rem);
-  }
-  /* Dwell: extra scroll distance while a sheet is pinned, so there is time
-     to read it before the next sheet slides over. The gap never shows —
-     the pinned sheet fills the viewport beneath it. */
-  .panels {
-    margin-top: 45vh;
-  }
-  .panels section.panel + section.panel {
-    margin-top: 55vh;
-  }
-}
-
-/* Lights toggle: bare mono text, fixed above the deck. White + difference
-   blend keeps it legible over every sheet, light or dark, without a chip. */
-.mode-toggle {
-  position: fixed;
-  top: 1.1rem;
-  right: max(var(--gutter), 1.6rem);
-  z-index: 5;
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  color: #fff;
-  mix-blend-mode: difference;
-  background: none;
-  border: none;
-  padding: 0.25rem 0.1rem;
-  cursor: pointer;
-  opacity: 0.7;
-  transition: opacity 200ms ease;
-}
-.mode-toggle:hover {
-  opacity: 1;
-}
-.mode-toggle:focus-visible {
-  outline: 2px solid #fff;
-  outline-offset: 3px;
-  opacity: 1;
-}
-
-.panel {
-  padding-block: clamp(2.8rem, 6vw, 4.6rem);
-  border-top: 1px solid var(--line);
-}
-.panel > p,
-.panel > ul {
-  margin-block: 0.6rem;
-}
-.panel ul {
-  padding-left: 1.1rem;
-}
-.panel li {
-  margin-block: 0.35rem;
-}
-.panel li::marker {
-  color: var(--accent-dim);
-}
-
-/* experience timeline */
-.quest-chain {
-  list-style: none;
-  padding: 0;
-  margin: 1.4rem 0 0;
-  display: grid;
-  gap: 1.5rem;
-}
-.quest {
-  display: grid;
-  grid-template-columns: 9rem 1fr;
-  gap: 0.4rem 1.4rem;
-  padding-left: 1.2rem;
-  /* the timeline rail carries the accent wavelength */
-  border-left: 2px solid color-mix(in srgb, var(--accent) 40%, var(--line-strong));
-  transition: border-color 600ms ease;
-}
-.quest-active {
-  border-left-color: var(--accent);
-}
-.quest-period {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.78rem;
-  color: var(--faint);
-  padding-top: 0.15rem;
-}
-.quest-body {
-  display: block;
-}
-.quest-title {
-  display: block;
-  color: var(--ink);
-  font-size: 1.1rem;
-}
-.quest-badge {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.62rem;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  color: var(--accent);
-  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-  border-radius: 999px;
-  padding: 0.1rem 0.5rem;
-  margin-left: 0.6rem;
-  vertical-align: middle;
-}
-.quest-detail {
-  display: block;
-  color: var(--muted);
-  margin-top: 0.2rem;
-}
-
-/* PATH route: a crooked, scroll-traced route replaces the straight rail on
-   wide desktop; below 1101px the SVG hides and the quest list keeps the
-   straight-rail treatment above (.quest border-left). */
-.route {
-  position: relative;
-  width: 100%;
-  max-width: 460px;
-}
-.route-map {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-.route-line {
-  stroke: color-mix(in srgb, var(--accent) 45%, var(--line-strong));
-  stroke-width: 2.5;
-  stroke-linecap: round;
-}
-.route-node {
-  fill: var(--accent);
-}
-.route-node-active {
-  fill: var(--accent);
-  stroke: color-mix(in srgb, var(--accent) 35%, transparent);
-  stroke-width: 6;
-}
-@media (min-width: 1101px) {
-  .route {
-    aspect-ratio: 400 / 640;
-    max-width: 520px;
-  }
-  .route-stops {
-    margin: 0;
-    padding: 0;
-  }
-  /* On the route the quest stacks (period over title over detail) and
-     compacts: four prose blocks share the map with the drawn line */
-  .route .quest {
-    position: absolute;
-    display: block;
-    width: 48%;
-    border-left: none;
-    padding-left: 0;
-    margin: 0;
-  }
-  .route .quest-period {
-    padding-top: 0;
-    font-size: 0.72rem;
-  }
-  .route .quest-title {
-    font-size: 1rem;
-  }
-  .route .quest-detail {
-    font-size: 0.8rem;
-    line-height: 1.5;
-    margin-top: 0.15rem;
-  }
-  /* anchors sit in the clear band each path segment leaves open, alternating
-     sides so text never crosses the drawn line */
-  .route .quest:nth-child(1) { top: 3%; left: 30%; }
-  .route .quest:nth-child(2) { top: 34%; left: 2%; }
-  .route .quest:nth-child(3) { top: 63%; left: 50%; }
-  .route .quest:nth-child(4) { top: 82%; left: 2%; }
-}
-@media (max-width: 1100px) {
-  .route-map {
-    display: none;
-  }
-}
-
-/* CLOSER glow: the recombination bookend, four facet beams gathering into
-   white beside the contact block (CloserGlow.tsx; SVG twin without WebGL2) */
-.closer-glow-wrap {
-  width: min(420px, 100%);
-  aspect-ratio: 1;
-}
-.closer-glow-wrap canvas,
-.closer-glow-svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-/* the static twin's raw accent strokes read too loud on paper */
-[data-theme='light'] .closer-glow-svg {
-  opacity: 0.7;
-}
-@media (max-width: 780px) {
-  .closer-glow-wrap {
-    width: min(320px, 80vw);
-    margin: 1.5rem auto 0;
-  }
-}
-
-/* projects: 2x2 — four cards, no orphan row */
-.quest-board {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1.4rem;
-  margin-top: 1.5rem;
-  align-items: start; /* ragged bottoms over stretched voids */
-}
-.card {
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--bg-raise) 80%, transparent);
-  padding: 1.3rem;
-  transition:
-    border-color 300ms ease,
-    transform 300ms ease,
-    background 700ms ease;
-}
-.card.featured {
-  border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
-  box-shadow: 0 18px 50px -34px var(--accent);
-}
-.card-shot {
-  margin: -1.3rem -1.3rem 1rem;
-  border-radius: 12px 12px 0 0;
-  overflow: hidden;
-  border-bottom: 1px solid var(--line);
-}
-.card-shot img {
-  display: block;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  object-fit: cover;
-  object-position: 50% 0;
-}
-/* Pure-white screenshot grounds (Kalshi, QAOA plots) punch a hole in the
-   light paper sheet; multiply retints white to the paper tone. Light-only:
-   multiply against a near-black ground would crush the image. */
-[data-theme='light'] .card-shot {
-  background: var(--bg-raise);
-}
-[data-theme='light'] .card-shot img {
-  mix-blend-mode: multiply;
-}
-.card header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.4rem 0.8rem;
-  margin-bottom: 0.5rem;
-}
-.card h3 {
-  margin: 0;
-  color: var(--ink);
-}
-.card ul {
-  padding-left: 1.05rem;
-  margin: 0.6rem 0 0;
-}
-.card li {
-  font-size: 0.92rem;
-}
-
-/* NOW pull-stat: the one display-type number (aria-hidden; fact is in the list) */
-.pull-stat {
-  margin: 1.6rem 0 0.4rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.3rem;
-}
-.pull-stat-value {
-  display: grid;
-  font-size: clamp(3.5rem, 9vw, 7rem);
-  font-weight: 200;
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  /* accent-ink, not raw accent: under lights-off this sheet flips to paper
-     and the raw accent washes out against it */
-  color: var(--accent-ink);
-  transition: color 600ms ease;
-}
-/* live (counting) and formed (final) numbers share one grid cell; only one
-   is ever visible at a time */
-.stat-live,
-.stat-formed {
-  grid-area: 1 / 1;
-}
-/* the counting text is scroll-scrub only (see @supports below); every
-   fallback tier (no view-timelines, reduced motion) shows the formed value */
-.stat-live {
-  display: none;
-}
-.pull-stat-label {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.78rem;
-  color: var(--faint);
-  max-width: 40ch;
-}
-
-/* facet wavelength ticks on project cards */
-.facet-ticks {
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-}
-.facet-ticks i {
-  display: inline-block;
-  width: 14px;
-  height: 3px;
-  border-radius: 2px;
-}
-
-/* the verification-first paragraph inside about+contact */
-.about-line {
-  margin-top: 1.4rem;
-}
-
-/* skills: motes suspended in the dispersed light. The active facet's motes
-   catch their wavelength; the rest grey out but stay readable. */
-.skill-field {
-  position: relative;
-  height: clamp(24rem, 52vh, 30rem);
-  margin-top: 1.5rem;
-  overflow: hidden; /* drift must never cause page-level horizontal scroll */
-}
-.skill-field-3d canvas {
-  display: block;
-}
-/* Long tokens can swing past the canvas edge on narrow viewports; fade them
-   out of the light instead of hard-clipping mid-word. */
-.skill-field-3d {
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 16%, #000 84%, transparent);
-}
-
-/* visually hidden, screen-reader available */
-.sr-only {
+.visually-hidden {
   position: absolute;
   width: 1px;
   height: 1px;
-  margin: -1px;
-  padding: 0;
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
 }
-.skill-cloud-group {
-  list-style: none;
-  margin: 0;
-  padding: 0;
+
+.skip {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  padding: 0.5rem 0.9rem;
+  background: var(--ink);
+  color: var(--ground);
+  font: 500 0.85rem var(--sans);
+  transform: translateY(-200%);
 }
-.skill-cloud-group li {
-  position: absolute;
-  transform: translate(-50%, -50%);
-  white-space: nowrap;
-  max-width: none;
-  font-family: 'IBM Plex Mono', monospace;
-  color: color-mix(in srgb, var(--facet) 60%, var(--muted));
-  transition:
-    color 400ms ease,
-    opacity 400ms ease;
-  animation: mote-drift var(--dd) ease-in-out infinite alternate;
+
+.skip:focus {
+  transform: none;
 }
-.skill-cloud-group.lit li {
-  color: var(--facet);
+
+/* ---- the field ---------------------------------------------------------- */
+
+.field {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100lvh;
+  /* behind the page content but above the root background; main must not
+     form a stacking context or the fixed register would sink under the bar */
+  z-index: -1;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
 }
-.skill-cloud-group.dimmed li {
-  color: var(--faint);
-  opacity: 0.35;
+
+:root[data-view='work'] .field,
+:root[data-gl='off'] .field {
+  opacity: 0;
+  visibility: hidden;
 }
-@keyframes mote-drift {
+
+main {
+  animation: arrive 0.7s ease;
+}
+
+@keyframes arrive {
   from {
-    translate: 0 0;
-  }
-  to {
-    translate: var(--dx) var(--dy);
+    opacity: 0;
   }
 }
 
-/* recognition: the two single-honor groups share a row; certificates span */
-.trophy-groups {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: 1.4rem;
+/* ---- top bar ------------------------------------------------------------ */
+
+.mast {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 20;
+  height: var(--mast);
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 3vw, 2.5rem);
+  padding: 0 var(--gutter);
+  font: 400 0.8rem/1 var(--mono);
+  letter-spacing: 0.01em;
+  background: var(--ground);
+  transition: background-color 0.7s ease;
 }
-.trophy-groups .trophy-group:nth-of-type(3) {
-  grid-column: 1 / -1;
+
+/* a short fade under the bar so text scrolls out instead of being cut */
+.mast::after {
+  content: '';
+  position: absolute;
+  inset: 100% 0 auto 0;
+  height: 1.5rem;
+  background: linear-gradient(var(--ground), transparent);
+  pointer-events: none;
 }
-.trophy-group {
-  margin-top: 1.6rem;
+
+.mast a {
+  text-decoration: none;
+  color: var(--ink-2);
+  padding: 0.6rem 0;
 }
-.trophy-group-label {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.7rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--faint);
-  margin: 0 0 0.6rem;
+
+.mast a:hover {
+  color: var(--ink);
 }
-.trophy-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: 1rem;
-  margin-top: 1.5rem;
+
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55em;
+  margin-right: auto;
+  color: var(--ink) !important;
 }
-.trophy {
+
+.wordmark svg {
+  font-size: 1.15em;
+  color: var(--accent);
+}
+
+.views,
+.modes {
+  display: flex;
+  gap: 1.1rem;
+}
+
+.mast nav a {
+  position: relative;
+}
+
+.mast nav a[aria-current] {
+  color: var(--ink);
+}
+
+.mast nav a[aria-current]::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.25rem;
+  height: 1px;
+  background: var(--accent);
+}
+
+.views {
+  padding-right: clamp(1rem, 3vw, 2.5rem);
+  border-right: 1px solid var(--rule);
+}
+
+/* ---- the register: eight answers, also the chapter nav ------------------ */
+
+.register {
+  position: fixed;
+  z-index: 21;
+  left: clamp(0.5rem, 1.6vw, 1.5rem);
+  top: 50%;
+  transform: translateY(-50%);
+  font: 400 0.82rem/1 var(--mono);
+}
+
+.register ol {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: color-mix(in srgb, var(--bg-raise) 60%, transparent);
-}
-.trophy-link {
-  border-bottom: 1px solid var(--line); /* neutralize the global a underline */
-  position: relative;
-  transition:
-    border-color 200ms ease,
-    transform 200ms ease;
-}
-.trophy-link:hover {
-  border-color: var(--accent);
-  transform: translateY(-2px);
-}
-.trophy-title {
-  color: var(--ink);
-  font-size: 1.02rem;
-}
-.trophy-detail {
-  color: var(--muted);
-  font-size: 0.88rem;
-}
-.trophy-view {
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.66rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--accent-ink);
-  margin-top: 0.35rem;
+  gap: 0.1rem;
 }
 
-/* hardware: the real bench, compact 2-up at the foot of the reachy card */
-.hardware-figures {
+.register a {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.8rem;
-  margin-top: 1rem;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  text-decoration: none;
+  color: var(--ink-3);
+  border-radius: 50%;
+  transition: color 0.3s, box-shadow 0.3s;
 }
-.hardware img {
-  aspect-ratio: 1;
-  object-fit: cover;
+
+.register a[data-on] {
+  color: var(--ink);
 }
-.hardware {
-  margin: 0;
+
+.register a[aria-current] {
+  box-shadow: inset 0 0 0 1px var(--accent);
+  color: var(--accent);
 }
-.hardware img {
+
+.register a:hover {
+  color: var(--accent);
+}
+
+/* ---- story: shared section grid ----------------------------------------- */
+
+.hero,
+.premise,
+.chapter,
+.interlude,
+.qed,
+.closing {
+  --slot: min(40vw, 72svh);
+  display: grid;
+  grid-template-columns: minmax(0, var(--measure)) minmax(0, 1fr);
+  column-gap: clamp(2rem, 6vw, 7rem);
+  align-content: start;
+  padding: 18svh var(--gutter) 16svh calc(var(--gutter) + var(--rail));
+}
+
+.hero > *,
+.premise > *,
+.chapter > *,
+.interlude > *,
+.qed > *,
+.closing > * {
+  grid-column: 1;
+}
+
+.aside {
+  grid-column: 2 !important;
+  grid-row: 1 / span 24;
+}
+
+/* A slot is where the field draws this section's scene. It holds no content
+   unless WebGL is missing, when a real image stands in. */
+.slot {
+  position: sticky;
+  top: calc(50svh - var(--slot) / 2 + var(--mast) / 3);
+  width: var(--slot);
+  height: var(--slot);
+  margin-inline: auto;
+}
+
+.slot-fallback {
+  display: none;
   width: 100%;
-  height: auto;
-  border-radius: 10px;
-  border: 1px solid var(--line);
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 20%;
+}
+
+:root[data-gl='off'] .slot-fallback {
   display: block;
 }
-.hardware figcaption {
-  font-size: 0.85rem;
-  color: var(--faint);
-  margin-top: 0.5rem;
+
+.prose {
+  max-width: var(--measure);
 }
 
-/* resume + contact */
-.resume-download {
-  margin: 1.4rem 0 0.6rem;
-}
-.resume-button {
-  display: inline-block;
-  border-bottom: none; /* neutralize the global a underline */
-  font-family: 'IBM Plex Mono', monospace;
-  font-size: 0.85rem;
-  /* deliberately theme-invariant: the accent fill is the same bright hue on
-     both grounds, so the legible label is always the dark ink (var(--bg)
-     would go beige on light sheets: ~1.7:1) */
-  color: #0b0a12;
-  background: var(--accent);
-  border-radius: 8px;
-  padding: 0.6rem 1.2rem;
-  transition:
-    transform 160ms ease,
-    filter 160ms ease;
-}
-.resume-button:hover {
-  filter: brightness(1.08);
-  transform: translateY(-1px);
-}
-.resume-note {
-  font-size: 0.82rem;
-  color: var(--faint);
+.prose > p + p {
+  margin-top: 1.15em;
 }
 
-/* ---------- reveal-on-scroll ---------- */
+/* ---- hero --------------------------------------------------------------- */
 
-.reveal {
+.hero {
+  --slot: min(43vw, 80svh);
+  min-height: 100svh;
+  align-content: center;
+  padding-top: calc(var(--mast) + 4svh);
+  padding-bottom: 8svh;
+}
+
+.hero h1 {
+  font: 200 clamp(3.1rem, 8.4vw, 7.6rem) / 0.94 var(--serif);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.byline {
+  margin-top: 1.4rem;
+  font: 400 0.88rem/1.4 var(--mono);
+  color: var(--ink-2);
+}
+
+.hero-text {
+  margin-top: clamp(1.75rem, 5svh, 3.25rem);
+  max-width: 31rem;
+}
+
+.lede {
+  font-size: 1.2rem;
+  line-height: 1.58;
+}
+
+.lede + .lede {
+  margin-top: 1em;
+}
+
+.hero-links {
+  margin-top: 2rem;
+  display: flex;
+  gap: 1.5rem;
+  font: 400 0.82rem/1 var(--mono);
+  color: var(--ink-2);
+}
+
+/* ---- premise ------------------------------------------------------------ */
+
+.premise blockquote p {
+  font: 300 italic clamp(1.5rem, 2.7vw, 2.25rem) / 1.3 var(--serif);
+  text-wrap: balance;
+}
+
+.premise blockquote footer {
+  margin-top: 1.25rem;
+  font: 400 0.8rem/1.5 var(--sans);
+  color: var(--ink-2);
+}
+
+.premise .prose {
+  margin-top: 3.5rem;
+}
+
+.interlude .prose {
+  margin-top: 2.25rem;
+}
+
+/* ---- chapters ----------------------------------------------------------- */
+
+.period {
+  font: 400 0.8rem/1 var(--mono);
+  color: var(--ink-2);
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+}
+
+.ordinal {
+  color: var(--accent);
+}
+
+.chapter-head h2 {
+  margin-top: 1.4rem;
+  font: 300 clamp(1.9rem, 3.5vw, 3.1rem) / 1.12 var(--serif);
+  letter-spacing: -0.012em;
+  text-wrap: balance;
+}
+
+.answer {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin: clamp(2rem, 6svh, 3.5rem) 0 clamp(1.75rem, 5svh, 3rem);
+  min-height: 7rem;
+}
+
+.answer-word {
+  font: 300 italic clamp(1.9rem, 3.2vw, 2.7rem) / 1 var(--serif);
   opacity: 0;
-  transform: translateY(1.4rem);
-  transition:
-    opacity 640ms ease,
-    transform 640ms cubic-bezier(0.16, 1, 0.3, 1);
+  transform: translateX(-0.4rem);
+  transition: opacity 0.5s 0.25s, transform 0.6s 0.25s;
 }
-.reveal.in-view {
+
+.answer-title {
+  margin-left: auto;
+  font: 400 0.8rem/1 var(--mono);
+  color: var(--ink-2);
+  opacity: 0;
+  transition: opacity 0.6s 0.4s;
+}
+
+[data-measured] .answer-word,
+[data-measured] .answer-title {
   opacity: 1;
   transform: none;
 }
 
-/* ---------- per-section choreography ----------
-   Each sheet enters with its own feel. Hidden states live inside the
-   no-preference gate so reduced motion sees formed content. */
-@media (prefers-reduced-motion: no-preference) {
-  /* NOW: the number develops like an exposure; facts sweep in from the rail */
-  .anim-now .stat-formed {
-    display: inline-block;
-    opacity: 0;
-    filter: blur(10px);
-    transform: scale(1.1);
-    transition:
-      opacity 700ms ease 150ms,
-      filter 900ms ease 150ms,
-      transform 900ms cubic-bezier(0.16, 1, 0.3, 1) 150ms;
-  }
-  .anim-now.in-view .stat-formed {
-    opacity: 1;
-    filter: none;
-    transform: none;
-  }
-  .anim-now li {
-    opacity: 0;
-    transform: translateX(-22px);
-    transition:
-      opacity 500ms ease,
-      transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .anim-now.in-view li {
-    opacity: 1;
-    transform: none;
-  }
-  .anim-now li:nth-child(2) { transition-delay: 90ms; }
-  .anim-now li:nth-child(3) { transition-delay: 180ms; }
-  .anim-now li:nth-child(4) { transition-delay: 270ms; }
-  .anim-now li:nth-child(5) { transition-delay: 360ms; }
+/* The bit: both digits overlap until the answer is reached, then the wrong
+   one leaves and a proof mark closes around the right one. */
+.bit {
+  position: relative;
+  flex: none;
+  width: 0.92em;
+  height: 1.16em;
+  font: 300 clamp(4.4rem, 8vw, 6.6rem) / 1.16 var(--mono);
+}
 
-  /* WORK: cards deal onto the sheet */
-  .anim-work .card {
-    opacity: 0;
-    transform: translateY(28px) rotate(0.5deg);
-    transition:
-      opacity 550ms ease,
-      transform 550ms cubic-bezier(0.16, 1, 0.3, 1);
+.bit > span {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  opacity: 0.5;
+  filter: blur(2.5px);
+  transition: opacity 0.45s, transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.45s;
+  animation: waver 2.6s ease-in-out infinite alternate;
+}
+
+.bit > span:nth-child(2) {
+  animation-direction: alternate-reverse;
+}
+
+@keyframes waver {
+  from {
+    transform: translateX(-0.09em);
+    opacity: 0.62;
   }
-  .anim-work.in-view .card {
-    opacity: 1;
-    transform: none;
-  }
-  .anim-work .card:nth-child(2) { transition-delay: 110ms; }
-  .anim-work .card:nth-child(3) { transition-delay: 220ms; }
-  .anim-work .card:nth-child(4) { transition-delay: 330ms; }
-  .anim-work .card:nth-child(5) { transition-delay: 440ms; }
-
-  /* SKILLS: the cloud condenses */
-  .anim-skills .skill-field {
-    opacity: 0;
-    transform: scale(0.94);
-    transition:
-      opacity 800ms ease,
-      transform 900ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .anim-skills.in-view .skill-field {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* PATH: entries wipe in along the rail */
-  .anim-path .quest {
-    clip-path: inset(0 100% 0 0);
-    transition: clip-path 650ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .anim-path.in-view .quest {
-    clip-path: inset(0 0 0 0);
-  }
-  .anim-path .quest:nth-child(2) { transition-delay: 140ms; }
-  .anim-path .quest:nth-child(3) { transition-delay: 280ms; }
-  .anim-path .quest:nth-child(4) { transition-delay: 420ms; }
-
-  /* PATH desktop route (>=1101px): the drawn line traces in, nodes and
-     quest text rise in its wake instead of wiping along the old rail */
-  @media (min-width: 1101px) {
-    .anim-path .route-line {
-      stroke-dasharray: 1;
-      stroke-dashoffset: 1;
-      transition: stroke-dashoffset 1100ms cubic-bezier(0.22, 1, 0.36, 1) 150ms;
-    }
-    .anim-path.in-view .route-line {
-      stroke-dashoffset: 0;
-    }
-    .anim-path .route-node {
-      opacity: 0;
-      transform: translateY(10px);
-      transition:
-        opacity 450ms ease,
-        transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .anim-path.in-view .route-node {
-      opacity: 1;
-      transform: none;
-    }
-    .anim-path .route-node:nth-of-type(2) { transition-delay: 140ms; }
-    .anim-path .route-node:nth-of-type(3) { transition-delay: 280ms; }
-    .anim-path .route-node:nth-of-type(4) { transition-delay: 420ms; }
-
-    /* the route's quest text rises rather than wipes; clip-path from the
-       rail-tier rule above is neutralized */
-    .anim-path .quest {
-      clip-path: none;
-      opacity: 0;
-      transform: translateY(14px);
-      transition:
-        opacity 500ms ease,
-        transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .anim-path.in-view .quest {
-      opacity: 1;
-      transform: none;
-    }
-  }
-
-  /* RECOGNITION: trophies take the shelf */
-  .anim-recognition .trophy {
-    opacity: 0;
-    transform: translateY(16px) scale(0.97);
-    transition:
-      opacity 450ms ease,
-      transform 450ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .anim-recognition.in-view .trophy {
-    opacity: 1;
-    transform: none;
-  }
-  .anim-recognition .trophy-group:nth-of-type(2) .trophy { transition-delay: 150ms; }
-  .anim-recognition .trophy-group:nth-of-type(3) .trophy { transition-delay: 300ms; }
-
-  /* ABOUT + CONTACT (one closing sheet): the statement comes into focus,
-     then the essentials rise to close */
-  .anim-about .about-body {
-    opacity: 0;
-    filter: blur(6px);
-    transition:
-      opacity 800ms ease 100ms,
-      filter 800ms ease 100ms;
-  }
-  .anim-about.in-view .about-body {
-    opacity: 1;
-    filter: none;
-  }
-  .anim-about .contact-lead,
-  .anim-about .links,
-  .anim-about .resume-download,
-  .anim-about .resume-note {
-    opacity: 0;
-    transform: translateY(14px);
-    transition:
-      opacity 500ms ease,
-      transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .anim-about.in-view .contact-lead,
-  .anim-about.in-view .links,
-  .anim-about.in-view .resume-download,
-  .anim-about.in-view .resume-note {
-    opacity: 1;
-    transform: none;
-  }
-  /* the essentials wait for the statement to mostly resolve, then stagger */
-  .anim-about.in-view .contact-lead { transition-delay: 250ms; }
-  .anim-about.in-view .links { transition-delay: 340ms; }
-  .anim-about.in-view .resume-download { transition-delay: 430ms; }
-  .anim-about.in-view .resume-note { transition-delay: 520ms; }
-  .anim-about .closer-glow-wrap {
-    opacity: 0;
-    filter: blur(6px);
-    transition:
-      opacity 800ms ease 200ms,
-      filter 800ms ease 200ms;
-  }
-  .anim-about.in-view .closer-glow-wrap {
-    opacity: 1;
-    filter: none;
-  }
-
-  /* Scroll-scrubbed variant: each sheet exposes its entry as a named view
-     timeline and its children ride it, so every entrance tracks scroll
-     position exactly — rewinding when you scroll back up. A sheet's entry
-     (0% = top edge at viewport bottom, 100% = fully entered = pinned) spans
-     one viewport of scrolling, so all ranges complete by the time it pins.
-     CSS animations beat the transition rules above for the same properties,
-     so those IO transitions remain the fallback where view() is missing. */
-  @supports (animation-timeline: view()) {
-    .panels .panel {
-      view-timeline: --sheet;
-    }
-    .panels .panel h2,
-    .panels .panel h2.in-view {
-      animation: catch-light linear both;
-      animation-timeline: --sheet;
-      animation-range: entry 12% entry 50%;
-    }
-
-    /* the stat "counts up" as the sheet scrubs in: a live counting readout
-       (::before content, driven by an animated counter-style custom
-       property) fades out just as the real formed value fades in */
-    .anim-now .stat-live {
-      display: inline;
-    }
-    .anim-now .stat-live::before {
-      counter-reset: n var(--num);
-      content: counter(n) '\00d7';
-    }
-    .anim-now .stat-live {
-      /* the stat sits mid-sheet, on screen only from ~entry 50%; the count
-         must run while it is visible, not while it is still below the fold */
-      animation:
-        k-count cubic-bezier(0.2, 0.6, 0.3, 1) both,
-        k-live-out linear both;
-      animation-timeline: --sheet, --sheet;
-      animation-range: entry 52% entry 88%, entry 84% entry 94%;
-    }
-    .anim-now .stat-formed {
-      animation: k-exposure linear both;
-      animation-timeline: --sheet;
-      animation-range: entry 82% entry 96%;
-    }
-    .anim-now li {
-      animation: k-slide-in linear both;
-      animation-timeline: --sheet;
-      animation-range: entry 10% entry 50%;
-    }
-    .anim-now li:nth-child(2) { animation-range: entry 18% entry 58%; }
-    .anim-now li:nth-child(3) { animation-range: entry 26% entry 66%; }
-    .anim-now li:nth-child(4) { animation-range: entry 34% entry 74%; }
-    .anim-now li:nth-child(5) { animation-range: entry 42% entry 82%; }
-
-    .anim-work .card {
-      animation: k-deal linear both;
-      animation-timeline: --sheet;
-      animation-range: entry 10% entry 55%;
-    }
-    .anim-work .card:nth-child(2) { animation-range: entry 19% entry 64%; }
-    .anim-work .card:nth-child(3) { animation-range: entry 28% entry 73%; }
-    .anim-work .card:nth-child(4) { animation-range: entry 37% entry 82%; }
-    .anim-work .card:nth-child(5) { animation-range: entry 46% entry 91%; }
-
-    .anim-skills .skill-field {
-      animation: k-condense linear both;
-      animation-timeline: --sheet;
-      animation-range: entry 10% entry 75%;
-    }
-
-    .anim-path .quest {
-      animation: k-wipe linear both;
-      animation-timeline: --sheet;
-      animation-range: entry 10% entry 55%;
-    }
-    .anim-path .quest:nth-child(2) { animation-range: entry 20% entry 65%; }
-    .anim-path .quest:nth-child(3) { animation-range: entry 30% entry 75%; }
-    .anim-path .quest:nth-child(4) { animation-range: entry 40% entry 85%; }
-
-    /* PATH desktop route (>=1101px): the line draws mid-sheet (it isn't on
-       screen until the sheet is well into its pin, same reasoning as the
-       NOW stat's late range), nodes pop as the stroke passes, and the
-       quest text rises instead of wiping along the old rail */
-    @media (min-width: 1101px) {
-      .anim-path .route-line {
-        stroke-dasharray: 1;
-        animation: k-route linear both;
-        animation-timeline: --sheet;
-        animation-range: entry 30% entry 95%;
-      }
-      .anim-path .route-node {
-        transform-box: fill-box;
-        transform-origin: center;
-        animation: k-shelf linear both;
-        animation-timeline: --sheet;
-      }
-      .anim-path .route-node:nth-of-type(1) { animation-range: entry 42% entry 52%; }
-      .anim-path .route-node:nth-of-type(2) { animation-range: entry 55% entry 65%; }
-      .anim-path .route-node:nth-of-type(3) { animation-range: entry 68% entry 78%; }
-      .anim-path .route-node:nth-of-type(4) { animation-range: entry 81% entry 91%; }
-
-      .anim-path .quest {
-        animation: k-rise linear both;
-        animation-timeline: --sheet;
-        animation-range: entry 42% entry 56%;
-      }
-      .anim-path .quest:nth-child(2) { animation-range: entry 55% entry 69%; }
-      .anim-path .quest:nth-child(3) { animation-range: entry 68% entry 82%; }
-      .anim-path .quest:nth-child(4) { animation-range: entry 81% entry 95%; }
-    }
-
-    .anim-recognition .trophy {
-      animation: k-shelf linear both;
-      animation-timeline: --sheet;
-      animation-range: entry 10% entry 50%;
-    }
-    .anim-recognition .trophy-group:nth-of-type(2) .trophy { animation-range: entry 20% entry 60%; }
-    .anim-recognition .trophy-group:nth-of-type(3) .trophy { animation-range: entry 30% entry 70%; }
-
-    .anim-about .about-body {
-      animation: k-focus linear both;
-      animation-timeline: --sheet;
-      animation-range: entry 15% entry 65%;
-    }
-    .anim-about .contact-lead,
-    .anim-about .links,
-    .anim-about .resume-download,
-    .anim-about .resume-note {
-      animation: k-rise linear both;
-      animation-timeline: --sheet;
-      animation-range: entry 25% entry 60%;
-    }
-    .anim-about .links { animation-range: entry 33% entry 68%; }
-    .anim-about .resume-download { animation-range: entry 41% entry 76%; }
-    .anim-about .resume-note { animation-range: entry 49% entry 84%; }
-    /* the glow sits mid-sheet on the right: form it while it is on screen */
-    .anim-about .closer-glow-wrap {
-      animation: k-focus linear both;
-      animation-timeline: --sheet;
-      animation-range: entry 45% entry 85%;
-    }
-
-    /* Mobile stacks tall panels in normal flow, so a sheet-wide timeline
-       would leave lower content unformed for most of the sheet; each child
-       tracks its own viewport entry instead (DOM order staggers naturally). */
-    @media (max-width: 780px) {
-      .panels .panel h2,
-      .panels .panel h2.in-view,
-      .anim-now .stat-live,
-      .anim-now .stat-formed,
-      .anim-now li,
-      .anim-work .card,
-      .anim-skills .skill-field,
-      .anim-path .quest,
-      .anim-recognition .trophy,
-      .anim-about .about-body,
-      .anim-about .contact-lead,
-      .anim-about .links,
-      .anim-about .resume-download,
-      .anim-about .resume-note,
-      .anim-about .closer-glow-wrap {
-        animation-timeline: view();
-        animation-range: entry 0% cover 30%;
-      }
-    }
-
-    @keyframes k-count {
-      from { --num: 0; }
-      to { --num: 1880; }
-    }
-    @keyframes k-live-out {
-      from { opacity: 1; }
-      to { opacity: 0; }
-    }
-    @keyframes k-exposure {
-      from { opacity: 0; filter: blur(10px); transform: scale(1.1); }
-      to { opacity: 1; filter: none; transform: none; }
-    }
-    @keyframes k-slide-in {
-      from { opacity: 0; transform: translateX(-22px); }
-      to { opacity: 1; transform: none; }
-    }
-    @keyframes k-deal {
-      from { opacity: 0; transform: translateY(28px) rotate(0.5deg); }
-      to { opacity: 1; transform: none; }
-    }
-    @keyframes k-condense {
-      from { opacity: 0; transform: scale(0.94); }
-      to { opacity: 1; transform: none; }
-    }
-    @keyframes k-wipe {
-      from { clip-path: inset(0 100% 0 0); }
-      to { clip-path: inset(0 0 0 0); }
-    }
-    @keyframes k-route {
-      from { stroke-dashoffset: 1; }
-      to { stroke-dashoffset: 0; }
-    }
-    @keyframes k-shelf {
-      from { opacity: 0; transform: translateY(16px) scale(0.97); }
-      to { opacity: 1; transform: none; }
-    }
-    @keyframes k-focus {
-      from { opacity: 0; filter: blur(6px); }
-      to { opacity: 1; filter: none; }
-    }
-    @keyframes k-rise {
-      from { opacity: 0; transform: translateY(14px); }
-      to { opacity: 1; transform: none; }
-    }
+  to {
+    transform: translateX(0.09em);
+    opacity: 0.3;
   }
 }
 
-/* ---------- plain fallback (?plain=1) ---------- */
-
-.fallback {
-  max-width: 46rem;
-  margin-inline: auto;
-  padding: clamp(2rem, 6vw, 4rem) var(--gutter);
+[data-measured] .bit > span {
+  animation: none;
 }
-.fallback .hero {
+
+[data-measured] .bit > .is {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+[data-measured] .bit > .not {
+  opacity: 0;
+  filter: blur(9px);
+  transform: scale(1.35);
+}
+
+.bit svg {
+  position: absolute;
+  inset: -0.06em -0.2em;
+  width: calc(100% + 0.4em);
+  height: calc(100% + 0.12em);
+  overflow: visible;
+  transform: rotate(-7deg);
+}
+
+.bit ellipse {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.4;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 0.75s cubic-bezier(0.6, 0, 0.2, 1) 0.2s;
+}
+
+[data-measured] .bit ellipse {
+  stroke-dashoffset: 0;
+}
+
+/* ---- figures ------------------------------------------------------------ */
+
+.figure {
+  margin-top: 2.25rem;
+}
+
+.figure figcaption {
+  margin-top: 0.7rem;
+  font: 400 0.82rem/1.5 var(--sans);
+  color: var(--ink-2);
+  max-width: 30rem;
+}
+
+.figure.framed img {
+  width: 100%;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: #fff;
+}
+
+.figure a {
   display: block;
-  min-height: 0;
-  max-width: none;
-  padding: 0 0 2rem;
 }
-.fallback .panel {
-  padding-block: 2rem;
+
+.pixel {
+  image-rendering: pixelated;
 }
-.fallback h1 {
-  font-size: clamp(2rem, 5vw, 3rem);
-  max-width: 20ch;
+
+.figure.code pre {
+  font: 300 clamp(1.7rem, 4vw, 2.6rem) / 1.2 var(--mono);
+  color: var(--accent);
+  white-space: pre-wrap;
 }
-.plain-link {
-  display: inline-block;
-  font-family: 'IBM Plex Mono', monospace;
+
+.figure.readout p {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font: 300 clamp(1.7rem, 3.4vw, 2.5rem) / 1.2 var(--mono);
+}
+
+.arrow {
+  position: relative;
+  flex: 0 1 4.5rem;
+  min-width: 2rem;
+  height: 1px;
+  background: var(--accent);
+}
+
+.arrow::after {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: -3.5px;
+  width: 7px;
+  height: 7px;
+  border-top: 1px solid var(--accent);
+  border-right: 1px solid var(--accent);
+  transform: rotate(45deg);
+}
+
+.onward {
+  margin-top: 2rem !important;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.75rem;
+  font: 400 0.82rem/1.4 var(--mono);
+  color: var(--ink-2);
+}
+
+.onward a::after {
+  content: ' \2192';
+}
+
+/* ---- the end of the story ----------------------------------------------- */
+
+.byte {
+  display: flex;
+  gap: 0.12em;
+  font: 300 clamp(2.4rem, 6.2vw, 5.4rem) / 1 var(--mono);
+  letter-spacing: 0.02em;
+}
+
+.byte-reads {
+  margin-top: 1.25rem;
+  font: 200 clamp(3rem, 6vw, 5rem) / 1 var(--serif);
+  color: var(--accent);
+}
+
+.qed .prose {
+  margin-top: 3rem;
+}
+
+.tombstone span {
+  display: block;
+  width: 0.8rem;
+  height: 0.8rem;
+  margin-top: 2rem;
+  background: var(--ink);
+}
+
+.closing h2 {
+  font: 300 clamp(1.9rem, 3.4vw, 2.9rem) / 1.1 var(--serif);
+  margin-bottom: 1.5rem;
+}
+
+.contact {
+  margin-top: 1.75rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  font: 400 0.85rem/1.5 var(--mono);
+}
+
+/* ---- work view ---------------------------------------------------------- */
+
+.work {
+  display: grid;
+  grid-template-columns: minmax(0, 17rem) minmax(0, 46rem);
+  justify-content: center;
+  column-gap: clamp(2rem, 6vw, 6rem);
+  padding: calc(var(--mast) + 3.5rem) var(--gutter) 7rem;
+  font: 400 1rem/1.6 var(--sans);
+}
+
+.work-side {
+  position: sticky;
+  top: calc(var(--mast) + 2rem);
+  align-self: start;
+}
+
+.work-portrait {
+  width: 9rem;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 22%;
+  border-radius: 3px;
+}
+
+.work-side h1 {
+  margin-top: 1.5rem;
+  font: 300 2.4rem/1.05 var(--serif);
+  letter-spacing: -0.015em;
+}
+
+.work-line {
+  margin-top: 0.9rem;
+  font-weight: 500;
+}
+
+.work-body {
+  margin-top: 0.7rem;
+  color: var(--ink-2);
+  font-size: 0.95rem;
+}
+
+.work-side .contact {
+  flex-direction: column;
+  gap: 0.35rem;
   font-size: 0.8rem;
+}
+
+.work-main > section + section {
+  margin-top: 4.5rem;
+}
+
+.work-main h2 {
+  font: 400 0.8rem/1 var(--mono);
+  color: var(--ink-2);
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--ink);
+}
+
+.entry {
+  padding: 2.25rem 0 2.5rem;
+  border-bottom: 1px solid var(--rule);
+  scroll-margin-top: calc(var(--mast) + 1rem);
+}
+
+.entry h3 {
+  font: 400 1.6rem/1.2 var(--serif);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.meta {
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  color: var(--ink-2);
+}
+
+.summary {
+  margin-top: 1rem;
+  max-width: 40rem;
+}
+
+.facts {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.5rem;
+  max-width: 40rem;
+}
+
+.facts li {
+  position: relative;
+  padding-left: 1.2rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.facts li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 0.38rem;
+  height: 0.38rem;
+  background: var(--accent);
+}
+
+.entry-links {
+  margin-top: 1.1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.5rem;
+  font: 400 0.82rem/1.5 var(--mono);
+  color: var(--ink-2);
+}
+
+.entry-media {
+  margin-top: 0.25rem;
+  display: grid;
+  gap: 1rem;
+  align-items: start;
+}
+
+.entry-media.n2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.entry-media .figure {
+  margin-top: 1.5rem;
+}
+
+.rows > div {
+  padding: 1.4rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+
+.rows dt {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  align-items: baseline;
+}
+
+.rows dt strong {
+  font: 400 1.2rem/1.3 var(--serif);
+}
+
+.rows dt span {
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+
+.rows .when {
+  margin-left: auto;
+  font: 400 0.8rem var(--mono);
+}
+
+.rows dd {
+  margin-top: 0.45rem;
+  font-size: 0.95rem;
+  max-width: 40rem;
+}
+
+.honors li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.15rem 1rem;
+  align-items: baseline;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.95rem;
+}
+
+.honors strong {
+  font-weight: 500;
+}
+
+.honors span {
+  color: var(--ink-2);
+}
+
+.honors a {
+  margin-left: auto;
+  font: 400 0.8rem var(--mono);
+}
+
+.tools > div {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--rule);
+  font-size: 0.95rem;
+}
+
+.tools dt {
+  font-weight: 500;
+}
+
+.tools dd {
+  color: var(--ink-2);
+}
+
+/* ---- second mode: fragments in depth ------------------------------------ */
+
+:root[data-mode='decoherence'] .mast {
+  background: linear-gradient(color-mix(in srgb, var(--ground) 80%, transparent), transparent);
+}
+
+:root[data-mode='decoherence'] .mast::after {
+  display: none;
+}
+
+:root[data-mode='decoherence'] .wordmark svg {
+  color: var(--cool);
+}
+
+.deco {
+  position: relative;
+  height: calc((var(--count) - 1) * 96svh + 100svh);
+}
+
+.deco-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+}
+
+.frag {
+  --ghost: 0px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(33rem, 84vw);
+  transform: translate3d(-50%, -50%, 0);
+  will-change: transform, opacity;
+  text-wrap: balance;
+}
+
+.frag-text,
+.frag h1 {
+  font: 300 clamp(1.7rem, 3.3vw, 2.8rem) / 1.2 var(--serif);
+  letter-spacing: -0.01em;
+  /* two ghosts that close into one line of text as the fragment comes into focus */
+  text-shadow:
+    calc(var(--ghost) * -1) 0 0 rgb(255 80 52 / 0.6),
+    var(--ghost) 0 0 rgb(64 214 232 / 0.6),
+    0 0 1.6rem var(--ground),
+    0 0 0.5rem var(--ground);
+}
+
+.frag.shout .frag-text,
+.frag h1 {
+  font-weight: 200;
+  font-size: clamp(2.9rem, 7.4vw, 6.4rem);
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+}
+
+.frag.aside .frag-text {
+  font: 400 clamp(1.05rem, 1.7vw, 1.35rem) / 1.6 var(--mono);
+  letter-spacing: 0;
+}
+
+.frag.code .frag-text,
+.code-line {
+  /* never wraps, so the size is also capped by the width of the longest line */
+  font: 300 min(clamp(2rem, 5.6vw, 4.4rem), 7.4vw) / 1.1 var(--mono) !important;
+  letter-spacing: 0 !important;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.frag-note {
+  margin-top: 1.1rem;
+  max-width: 27rem;
+  color: var(--ink-2);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  text-shadow:
+    0 0 1.2rem var(--ground),
+    0 0 0.4rem var(--ground);
+}
+
+.frag-from,
+.cohere {
+  display: inline-block;
+  margin-top: 1.3rem;
+  font: 400 0.8rem/1 var(--mono);
+  color: var(--cool);
+}
+
+.frag-from::after,
+.cohere::after {
+  content: ' \2192';
+}
+
+.cohere {
+  padding: 0.85rem 1.3rem;
+  border: 1px solid var(--cool);
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.cohere:hover {
+  background: var(--cool);
+  color: var(--ground);
+}
+
+.deco-fallback {
+  display: none;
+  width: min(11rem, 40vw);
+  height: auto;
+  margin-bottom: 1.75rem;
+  /* the drawing sits in a disc on a white square */
+  border-radius: 50%;
+}
+
+:root[data-gl='off'] .deco-fallback {
+  display: block;
+}
+
+/* Reduced motion: no pinned stage, the fragments simply follow one another. */
+.deco.static {
+  height: auto;
+}
+
+.deco.static .deco-stage {
+  position: static;
+  height: auto;
+  overflow: visible;
+  padding: calc(var(--mast) + 12svh) var(--gutter) 20svh;
+}
+
+.deco.static .frag {
+  position: static;
+  transform: none;
+  margin: 0 0 22svh;
+}
+
+.deco.static .frag:nth-child(3n) {
+  margin-left: clamp(0rem, 8vw, 9rem);
+}
+
+/* ---- plain view --------------------------------------------------------- */
+
+.plain {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 3rem 1.25rem 6rem;
+  animation: none;
+}
+
+.plain h1 {
+  font: 300 2.6rem/1.1 var(--serif);
+  margin-top: 1.5rem;
+}
+
+.plain h2 {
+  font: 400 1.7rem/1.2 var(--serif);
+  margin: 3.5rem 0 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--ink);
+}
+
+.plain h3 {
+  font: 400 1.25rem/1.3 var(--serif);
+  margin: 2.25rem 0 0.6rem;
+}
+
+.plain p,
+.plain blockquote {
   margin-top: 0.8rem;
 }
-/* ---------- responsive ---------- */
 
-@media (max-width: 780px) {
-  .hero {
-    grid-template-columns: 1fr;
-    min-height: 0;
-    gap: 1.6rem;
-    justify-items: start;
+.plain .work-portrait {
+  margin-top: 1.25rem;
+}
+
+.plain .entry {
+  font: 400 1rem/1.6 var(--sans);
+}
+
+.plain .rows,
+.plain .honors,
+.plain .tools {
+  font-family: var(--sans);
+}
+
+/* ---- narrow screens ----------------------------------------------------- */
+
+@media (max-width: 959px) {
+  :root {
+    --rail: 0rem;
   }
-  .quest-board,
-  .trophy-groups {
-    grid-template-columns: 1fr;
+
+  .hero,
+  .premise,
+  .chapter,
+  .interlude,
+  .qed,
+  .closing {
+    --slot: min(82vw, 44svh);
+    grid-template-columns: minmax(0, 1fr);
+    padding: 12svh var(--gutter) 10svh;
   }
-  .prism-photo {
-    order: 1;
-    width: clamp(11rem, 46vw, 14rem);
+
+  .aside {
+    grid-column: 1 !important;
+    grid-row: auto;
   }
-  .beam-btns {
-    order: 2;
-    flex-direction: row;
-    flex-wrap: wrap;
-    gap: 0.6rem;
-    justify-self: start;
-  }
-  .hero-copy {
-    order: 3;
-  }
-  .lead {
-    font-size: clamp(2rem, 8.5vw, 2.8rem);
-  }
-  .role {
-    white-space: normal; /* wrap rather than overflow the viewport */
-  }
-  .quest {
-    grid-template-columns: 1fr;
-    gap: 0.15rem;
-  }
-  /* the 2D field collapses to wrapped rows per branch; the 3D cloud keeps
-     its base height (auto would crush the canvas to nothing) */
-  .skill-field:not(.skill-field-3d) {
-    height: auto;
-    display: flex;
-    flex-direction: column;
-    gap: 1.1rem;
-  }
-  .skill-cloud-group {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem 1rem;
-  }
-  .skill-cloud-group li {
+
+  .slot {
     position: static;
+    margin-block: 2rem 0.5rem;
+  }
+
+  :root[data-gl='off'] .aside[aria-hidden='true'] {
+    display: none;
+  }
+
+  .hero {
+    padding-top: calc(var(--mast) + 2.25rem + 4svh);
+    align-content: start;
+  }
+
+  .hero-text {
+    margin-top: 1.5rem;
+  }
+
+  .closing .aside {
+    display: none;
+  }
+
+  /* two rows up top: title and modes, then the view switch beside the register */
+  .mast {
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-block: 0.35rem 0.5rem;
+    background: color-mix(in srgb, var(--ground) 92%, transparent);
+    backdrop-filter: blur(8px);
+    font-size: 0.74rem;
+  }
+
+  .wordmark {
+    margin-right: auto;
+  }
+
+  .modes {
+    gap: 0.85rem;
+  }
+
+  .views {
+    order: 3;
+    flex-basis: 100%;
+    border: 0;
+    padding: 0;
+  }
+
+  .register {
+    left: auto;
+    right: var(--gutter);
+    top: 2.35rem;
     transform: none;
-    animation: none;
-    font-size: 0.8rem !important; /* flatten the depth tiers when flowed */
+  }
+
+  .register ol {
+    flex-direction: row;
+    gap: 0;
+  }
+
+  .register a {
+    width: 1.35rem;
+    height: 2.1rem;
+    border-radius: 2px;
+  }
+
+  .work {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: calc(var(--mast) + 4.5rem);
+  }
+
+  .work-side {
+    position: static;
+    margin-bottom: 3.5rem;
+  }
+
+  .entry-media.n2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tools > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.2rem;
+  }
+
+  .rows .when,
+  .honors a {
+    margin-left: 0;
+  }
+
+  .frag.code .frag-text,
+  .code-line {
+    white-space: normal;
   }
 }
 
-/* ---------- reduced motion ---------- */
+/* ---- reduced motion: everything formed, nothing moving ------------------ */
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    transition: none;
-  }
-  body::before,
-  .prism-photo,
-  .beam,
-  .role,
-  .lead-tagline,
-  .reveal,
-  .card,
-  .trophy-link,
-  .resume-button,
-  .panel h2,
-  .skill-cloud-group li,
-  .scroll-cue {
-    transition: none;
-    animation: none;
-  }
-  .reveal {
-    opacity: 1;
-    transform: none;
-  }
-  /* formed states: headings fully lit */
-  .panel h2 {
-    opacity: 1;
-    background-position-x: 0%;
-  }
-  .scroll-cue {
-    opacity: 1;
-    translate: -50%;
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
