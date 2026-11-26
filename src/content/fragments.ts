@@ -40,7 +40,7 @@ export const fragments: Fragment[] = [
   {
     id: 'weak',
     tone: 'say',
-    text: 'In the simulation we measure the gas every 2.3 milliseconds, and every measurement leaves it a slightly different gas.',
+    text: 'In the simulation we weakly measure the gas, and every measurement leaves it a slightly different gas.',
     note: 'I think paying attention to a person works the same way.',
     scene: 'wave',
     at: [-0.2, 0.1, 0],
@@ -146,7 +146,7 @@ export const fragments: Fragment[] = [
     id: 'mirror',
     tone: 'code',
     text: 'zeaP | Paez',
-    note: "My handle is my own name read backwards. I've been signing things with a reflection for years, and I'm still not sure which of us is the model.",
+    note: "My handle is my last name read backwards, with su tacked on for superuser. I've been signing things with a reflection for years, and I'm still not sure which of us is the model.",
     scene: 'mirror',
     at: [0, -0.14, 0],
   },
@@ -194,8 +194,8 @@ export const fragments: Fragment[] = [
   {
     id: 'night-garden',
     tone: 'say',
-    text: "I built a garden in one night because I couldn't calm down.",
-    note: "Gubba rakes it when I can't.",
+    text: 'I built a silly little Zen garden to take my mind off a stressful stretch.',
+    note: "Gubba rakes it when I don't feel like it.",
     scene: 'garden',
     at: [-0.14, 0.1, -1],
     from: 'garden',

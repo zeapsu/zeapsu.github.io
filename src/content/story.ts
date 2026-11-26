@@ -85,9 +85,9 @@ export const chapters: Chapter[] = [
     answer: 'Yes.',
     scene: 'fork',
     body: [
-      "The turn started at Ono Hawaiian BBQ, when it partly reopened and I went back to work. A coworker there, Omar, saw something in me that I'd lost track of. He got me curious about computer science and the Internet of Things, and when the restaurant was slow we'd mess around on an old spare computer.",
-      'The best thing we made was a fork bomb, a tiny program whose only job is to copy itself. Each copy makes more copies, and pretty quickly the machine has nothing left to give. We wrote one in C++ and then squeezed it down to a single line of Bash.',
-      "We ran it. The screen froze, we laughed, and one reboot later the computer was fine. It was a small and slightly ridiculous thing to be proud of, but it was the first time in years that I'd wanted to know what would happen next. I still count that afternoon as the point where my life changed direction.",
+      "Things shifted when Ono Hawaiian BBQ partly reopened and I picked up shifts there again. A coworker named Omar noticed a spark in me that I hadn't felt in a while. He started talking to me about computer science and the Internet of Things, and during dead hours we'd tinker on an old spare computer in the back.",
+      'Our favorite experiment was a fork bomb, a tiny script that spawns copies of itself until the machine runs out of room to breathe. First we built one in C++, then we shrunk the whole idea down to a single line of Bash.',
+      "When we ran it the screen locked solid. We laughed, hit reboot, and the machine came right back up. It was a goofy thing to get excited about, but it broke a long dry spell where I hadn't been curious about much of anything. Looking back, that afternoon was when things started moving again.",
     ],
     figures: [
       {
@@ -180,9 +180,9 @@ export const chapters: Chapter[] = [
     answer: 'No.',
     scene: 'table',
     body: [
-      'I like building tools, and early on in the lab I spent a lot of time on them. Dr. Hurst had a name for some of that, "productive procrastination," and honestly, she wasn\'t wrong.',
-      'The APS meeting is where it caught up with me. Before the poster session there were talks from experimental groups, and one presenter put up a photo of their apparatus, a whole table covered in lasers and optics. Until then my simulations had only ever existed on a screen. Looking at that table was the first time they felt connected to something real.',
-      'Then I presented my poster, and a professor from San Diego started suggesting ways to count the domain walls in my simulations. I stumbled. For a moment I wasn\'t sure that what I was about to say was even right. I worked through an explanation anyway, and his "ah" told me it made sense to him, so I knew more than I thought I did.',
+      'Early in the lab I gravitated toward tooling, because building infrastructure is comfortable for me. Dr. Hurst called part of that "productive procrastination," and she had a point.',
+      'That hit home at the APS meeting. Experimental talks ran ahead of the poster session, and one speaker put a slide up showing an optical table packed with lasers and lenses. Up to that point my condensate only lived inside Python arrays. Seeing the physical bench made the simulation click into the real world.',
+      'At my poster afterward, a professor from San Diego started tossing out ideas for counting domain walls. I froze up for a second, second-guessing whether my explanation even held water. I talked my way through it anyway, and when it clicked for him I realized I understood more of the physics than I had been giving myself credit for.',
       "The stumble still taught me something. I'd been focused so hard on one piece of the problem that I'd lost sight of the question it was supposed to serve. Part of that was how I'd been using AI. I started out afraid to use it, then used it for everything, then got a little obsessed with controlling it, and along the way I let it do some of my understanding for me. I've been taking that back. I work the math out by hand before I rely on a result, I have agents set exercises that I solve myself, and I'm trying to write more of my own first drafts, since writing is where a lot of my thinking happens.",
     ],
   },
@@ -196,9 +196,9 @@ export const chapters: Chapter[] = [
     scene: 'robot',
     body: [
       "I'd wanted a homelab since community college, and in the spring of 2026 I finally got a Jetson Orin Nano, a small computer made for running AI models on the device itself. It has 8 GB of memory and it made me feel powerful, which is a little funny to admit. It has been on ever since. One of the things it runs is Delta, a personal finance dashboard I built that keeps my bank data in a file on my own machine and lets my own agent read the same numbers I see.",
-      'Then came the robot. It\'s a Reachy Mini, a small desktop robot with big round eyes and two antennas, and I put it together with my girlfriend. The first time I showed my family, it was sitting on the living room counter, wired to my laptop and running the conversation app its makers provide. My parents and brothers were at the dining table. What followed was a long, ridiculous back and forth between them and the robot, and at some point they got it speaking Tagalog.',
-      "Almost everything I'd built before that lived on a screen. Watching their faces showed me that the things I make can reach people, including people who will never read a line of my code.",
-      "After that I wanted the robot untethered from my laptop and running headless from the Jetson, so I started Reachy Bridge, a controller for it. I should be clear about how it gets built. I direct coding agents to write most of the code, in a separate lane for each milestone, and I review and merge every change and test it on the powered robot myself. The hard parts were almost all where software meets hardware. The camera only streamed after we built a GStreamer plugin, webrtcsink, from source for the Jetson's ARM processor. When the speaker went silent after an operating system upgrade, the cause turned out to be the upgrade renumbering the sound cards, plus a volume setting in PipeWire. The controller began in Python and is now a single Rust binary with the dashboard built in, which cut its memory use from 61 MB to about 6 MB. Every power, wake, and handoff bug we've hit has a regression test in the simulator now.",
+      "Next came a Reachy Mini, a desktop robot with big round eyes and twin antennas that my girlfriend and I assembled together. The first night I brought it out for my family, it sat plugged into my laptop on the counter while my parents and brothers crowded around the dining table testing the built-in conversation app. Within minutes they were trading jokes with it and getting it to answer back in Tagalog.",
+      "Up until then, almost everything I'd worked on stayed trapped behind a monitor. Seeing them light up made it obvious that the things I build can land in the room with people who will never care about the code underneath.",
+      "Once I wanted the robot off my laptop and running headless on the Jetson, I started building Reachy Bridge. Most of the code is written by coding agents that I steer in separate milestone lanes, while I review and merge every pull request and verify each change on the powered robot. Nearly every tough bug lived right at the hardware boundary, from compiling GStreamer's webrtcsink from source for ARM64 to get camera video moving, to chasing down a silent speaker after an OS update renumbered the ALSA cards and zeroed a PipeWire volume control. Moving the controller from Python to a single Rust binary with an embedded dashboard dropped its memory footprint from 61 MB to around 6 MB, and the power, wake, and handoff bugs we hit now live as regression tests in the simulator.",
     ],
     figures: [
       {
@@ -224,8 +224,8 @@ export const chapters: Chapter[] = [
     answer: 'No.',
     scene: 'loop',
     body: [
-      "Everything on this page comes back to one loop. You measure a system, you model it, and you act on it. In my research the system is a quantum gas inside a simulation, and on my counter it's a small robot. Engineers call the same thing sensing, estimation, and control.",
-      "I want to take that loop out of software and into real machines. The thing I'd most like to build is a robot lab partner, one that works alongside scientists at a real bench, along with models built for science that other people can use. There's a long way between the robot I have now and one I'd trust next to a real experiment, and that distance is what I want to work on next.",
+      "Most of what I care about keeps circling the same loop, where you measure something, estimate what state it's in, and feed that back into what you do next. In the lab that happens to a simulated quantum gas, and at home it happens on a small desktop robot. In engineering it goes by sensing, estimation, and control.",
+      "What pulls me forward is moving that loop off the screen and onto physical machines. Long term, I want to help build robotic lab partners that can work beside scientists at a bench, alongside scientific models open enough for other researchers to use. Right now there's a big gap between a desk robot on a Jetson and a machine you'd trust next to real hardware, and closing that gap is the work I want next.",
       "So the last answer is a no, which seems right for something I'm still in the middle of.",
     ],
   },
@@ -237,7 +237,7 @@ export const interlude = {
   title: 'The garden',
   scene: 'garden' as SceneId,
   body: [
-    "Not everything I make is an answer to something. Gubba's Porch is a small Zen garden for the browser. It's real 3D drawn to look 8-bit, with models built in Blender, cel shading, and ordered dithering. I built the first version in one night because I needed to calm down.",
+    "Not everything I make is an answer to something. Gubba's Porch is a small Zen garden for the browser. It's real 3D drawn to look 8-bit, with models built in Blender, cel shading, and ordered dithering. It started as a silly side project to blow off some steam during a stressful stretch.",
     "You pick a rake off the wall and draw lines in the sand. If you'd rather just watch, Gubba will get up and rake it for you.",
   ],
   figure: {
@@ -257,7 +257,7 @@ export const BYTE = '01011010'
 export const qed = {
   id: 'qed',
   body: [
-    "Those are the eight answers in order. Read as a single byte they're the letter Z, the first letter of zeapsu, which is the name I use online and is mostly my last name spelled backwards. I'll admit I arranged the questions so it would come out that way, but I didn't have to change any of the answers.",
+    "Those are the eight answers in order. Read as a single byte they're the letter Z, the first letter of zeapsu, which is my last name spelled backwards with su added for superuser. I'll admit I arranged the questions so it would come out that way, but I didn't have to change any of the answers.",
     "The byte also reads the same forwards and backwards, which I didn't plan and like a lot.",
     "In math there are two ways to prove that something exists. You can argue that it has to, or you can build one and point at it. I've always been better at the second way.",
   ],
