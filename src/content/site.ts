@@ -8,7 +8,7 @@ export const site = {
   handle: 'zeapsu',
   url: 'https://zeapsu.github.io/',
   description:
-    'Andry Paez, told as eight yes-or-no questions: a fork bomb, four associate degrees, a quantum gas, and a robot at the dining table. Work and CV are one click away.',
+    'Andry Paez, from Manteca and pole vault to Pomona, a fork bomb, a quantum gas, and a robot at the dining table. Work and CV are one click away.',
   email: 'andryypaez@gmail.com',
   github: 'https://github.com/zeapsu',
   linkedin: 'https://www.linkedin.com/in/andry-lloyd-paez',
@@ -43,7 +43,7 @@ export type ViewId = 'story' | 'work'
 export const closing = {
   title: 'Off the clock',
   body: [
-    "Off the clock I'm into fishing, combat sports, souls-like games, the occasional MMO, and pickleball. I watch a lot of Marvel and a lot of scary movies, and I spend as much time as I can with my family and the cats.",
+    "Off the clock I'm into fishing, judo, souls-like games, the occasional MMO, and pickleball. I watch a lot of Marvel and a lot of scary movies, and I spend as much time as I can with my family and the cats.",
     "There's music on all day. It could be R&B, UK garage, EDM, dubstep, jazz, classical, or a JRPG soundtrack, depending on the hour. I also genuinely enjoy grocery shopping.",
   ],
   contact:

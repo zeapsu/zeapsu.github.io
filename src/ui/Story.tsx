@@ -1,6 +1,6 @@
 import { Fragment, useEffect, useRef, useState } from 'react'
 import { site, closing } from '../content/site'
-import { hero, premise, chapters, interlude, qed, BYTE, type Chapter, type Figure as Fig } from '../content/story'
+import { hero, chapters, interlude, type Chapter, type Figure as Fig } from '../content/story'
 import { media } from '../content/media'
 import { stage, invalidate, smooth, REDUCED } from '../field/stage'
 import { whenReady } from '../field/ready'
@@ -20,15 +20,17 @@ function slotRect(el: Element): Rect {
   return { x: r.left + r.width / 2, y: r.top + r.height / 2, s: Math.min(r.width, r.height) / 2, r: 0 }
 }
 
-/** Drives `stage` from scroll, and reports which answers have been reached. */
-function useDirector(onMeasured: (count: number, active: number) => void) {
-  const cb = useRef(onMeasured)
-  cb.current = onMeasured
+/**
+ * Drives `stage` from scroll, and reports the chapter under the reading line
+ * (`active`) and the last chapter scrolled into (`reached`).
+ */
+function useDirector(onChange: (active: number, reached: number) => void) {
+  const cb = useRef(onChange)
+  cb.current = onChange
 
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]'))
     const slots = sections.map((s) => s.querySelector('.slot') ?? s)
-    const answers = Array.from(document.querySelectorAll<HTMLElement>('.chapter .answer'))
     const heads = Array.from(document.querySelectorAll<HTMLElement>('.chapter'))
     if (!sections.length) return
 
@@ -39,7 +41,7 @@ function useDirector(onMeasured: (count: number, active: number) => void) {
     let intro = !REDUCED && scrollY < 40
     let introT = 0
     let raf = 0
-    let last = { count: -1, active: -2 }
+    let last = { active: -2, reached: -2 }
 
     const update = () => {
       raf = 0
@@ -61,37 +63,41 @@ function useDirector(onMeasured: (count: number, active: number) => void) {
         mix = 0.5 + 0.5 * ((c - sec.top) / win)
       }
 
+      // A section whose slot is hidden (display: none measures zero) borrows
+      // the scene and slot of the nearest visible section above it.
+      const slotRects = slots.map(slotRect)
+      const visible = (k: number) => {
+        while (k > 0 && slotRects[k].s === 0) k--
+        return k
+      }
+      from = visible(from)
+      to = visible(to)
+
       if (intro && scrollY > 80) intro = false
       if (intro) {
         // Arrive: the hero's portrait gathers out of the fringes once.
         stage.from = 'wave'
         stage.to = sections[0].dataset.scene as SceneId
-        stage.rectA = stage.rectB = slotRect(slots[0])
+        stage.rectA = stage.rectB = slotRects[0]
         stage.mix = introT
       } else {
         stage.from = sections[from].dataset.scene as SceneId
         stage.to = sections[to].dataset.scene as SceneId
-        stage.rectA = slotRect(slots[from])
-        stage.rectB = slotRect(slots[to])
+        stage.rectA = slotRects[from]
+        stage.rectB = slotRects[to]
         stage.mix = REDUCED ? (mix < 0.5 ? 0 : 1) : smooth(mix)
       }
 
-      // An answer is measured once it has scrolled up into the reading area,
-      // and unmeasured again if you scroll back above it.
-      let count = 0
-      answers.forEach((a, k) => {
-        const on = REDUCED || a.getBoundingClientRect().top < vh * 0.74
-        if (on) count = k + 1
-        heads[k].toggleAttribute('data-measured', on)
-      })
       let active = -1
+      let reached = -1
       heads.forEach((h, k) => {
         const r = h.getBoundingClientRect()
+        if (r.top < c) reached = k
         if (r.top < c && r.bottom > c) active = k
       })
-      if (count !== last.count || active !== last.active) {
-        last = { count, active }
-        cb.current(count, active)
+      if (active !== last.active || reached !== last.reached) {
+        last = { active, reached }
+        cb.current(active, reached)
       }
       invalidate()
     }
@@ -171,48 +177,40 @@ function StoryFigure({ f }: { f: Fig }) {
   return <Figure {...m} caption={f.caption} link={f.link} pixel={f.pixel} frame />
 }
 
-function Bit({ bit }: { bit: 0 | 1 }) {
-  // Both digits are present until the answer is measured, then one remains.
+const ordinal = (n: number) => String(n).padStart(2, '0')
+
+function Onward({ links, go }: { links: { id: string; label: string }[]; go: Go }) {
   return (
-    <span className="bit" aria-hidden="true">
-      <span className={bit === 0 ? 'is' : 'not'}>0</span>
-      <span className={bit === 1 ? 'is' : 'not'}>1</span>
-      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
-        <ellipse cx="50" cy="50" rx="46" ry="44" pathLength="1" />
-      </svg>
-    </span>
+    <p className="onward">
+      {links.map((w) => (
+        <a key={w.id} href={hrefFor('coherence', 'work', w.id)} onClick={intercept(go, 'coherence', 'work', w.id)}>
+          {w.label}
+        </a>
+      ))}
+    </p>
   )
 }
 
-function ChapterSection({ ch, n, go }: { ch: Chapter; n: number; go: Go }) {
+function ChapterSection({ ch, n, go, end }: { ch: Chapter; n: number; go: Go; end?: boolean }) {
   return (
-    <section className="chapter" id={ch.id} data-scene={ch.scene} aria-labelledby={`${ch.id}-q`}>
+    <section className="chapter" id={ch.id} data-scene={ch.scene} aria-labelledby={`${ch.id}-t`}>
       <header className="chapter-head">
         <p className="period">
-          <span className="ordinal">{String(n).padStart(2, '0')}</span>
+          <span className="ordinal">{ordinal(n)}</span>
           {ch.period}
         </p>
-        <h2 id={`${ch.id}-q`}>{ch.question}</h2>
+        <h2 id={`${ch.id}-t`}>{ch.title}</h2>
       </header>
       <Slot />
-      <p className="answer">
-        <Bit bit={ch.bit} />
-        <span className="answer-word">
-          <span className="visually-hidden">Answer: {ch.bit}. </span>
-          {ch.answer}
-        </span>
-        <span className="answer-title">{ch.title}</span>
-      </p>
       <div className="prose">
         {ch.body.map((p) => (
           <p key={p.slice(0, 32)}>{p}</p>
         ))}
         {ch.figures?.map((f) => <StoryFigure key={f.caption} f={f} />)}
-        {ch.work && (
-          <p className="onward">
-            <a href={hrefFor('coherence', 'work', ch.work)} onClick={intercept(go, 'coherence', 'work', ch.work)}>
-              The record for this chapter
-            </a>
+        {ch.work && <Onward links={ch.work} go={go} />}
+        {end && (
+          <p className="tombstone" aria-label="End of proof">
+            <span aria-hidden="true" />
           </p>
         )}
       </div>
@@ -220,38 +218,35 @@ function ChapterSection({ ch, n, go }: { ch: Chapter; n: number; go: Go }) {
   )
 }
 
-function Register({ count, active }: { count: number; active: number }) {
+function Register({ active, reached }: { active: number; reached: number }) {
   return (
-    <nav className="register" aria-label="The eight questions">
+    <nav className="register" aria-label="Chapters">
       <ol>
-        {chapters.map((ch, k) => {
-          const on = k < count
-          return (
-            <li key={ch.id}>
-              <a
-                href={`#${ch.id}`}
-                aria-current={k === active ? 'step' : undefined}
-                data-on={on || undefined}
-                aria-label={`Question ${k + 1}, ${ch.title}. ${on ? `Answer ${ch.bit}` : 'Not reached yet'}`}
-              >
-                {on ? ch.bit : '·'}
-              </a>
-            </li>
-          )
-        })}
+        {chapters.map((ch, k) => (
+          <li key={ch.id}>
+            <a
+              href={`#${ch.id}`}
+              aria-current={k === active ? 'step' : undefined}
+              data-on={k <= reached || undefined}
+              aria-label={`Chapter ${k + 1}, ${ch.title}`}
+            >
+              {ordinal(k + 1)}
+            </a>
+          </li>
+        ))}
       </ol>
     </nav>
   )
 }
 
 export function Story({ go }: { go: Go }) {
-  const [state, setState] = useState({ count: REDUCED ? chapters.length : 0, active: -1 })
-  useDirector((count, active) => setState({ count, active }))
+  const [state, setState] = useState({ active: -1, reached: -1 })
+  useDirector((active, reached) => setState({ active, reached }))
   const last = chapters.length - 1
 
   return (
     <>
-      <Register count={state.count} active={state.active} />
+      <Register active={state.active} reached={state.reached} />
 
       <section className="hero" data-scene="portrait">
         <div className="hero-title">
@@ -278,25 +273,12 @@ export function Story({ go }: { go: Go }) {
         </div>
       </section>
 
-      <section className="premise" data-scene="wave">
-        <blockquote>
-          <p>{premise.quote}</p>
-          <footer>{premise.source}</footer>
-        </blockquote>
-        <Slot />
-        <div className="prose">
-          {premise.body.map((p) => (
-            <p key={p.slice(0, 32)}>{p}</p>
-          ))}
-        </div>
-      </section>
-
       {chapters.map((ch, k) => (
         <Fragment key={ch.id}>
           {k === last && (
             <section className="interlude" id={interlude.id} data-scene={interlude.scene}>
               <header className="chapter-head">
-                <p className="period">Between questions</p>
+                <p className="period">{interlude.period}</p>
                 <h2>{interlude.title}</h2>
               </header>
               <Slot />
@@ -313,35 +295,9 @@ export function Story({ go }: { go: Go }) {
               </div>
             </section>
           )}
-          <ChapterSection ch={ch} n={k + 1} go={go} />
+          <ChapterSection ch={ch} n={k + 1} go={go} end={k === last} />
         </Fragment>
       ))}
-
-      <section className="qed" id={qed.id} data-scene="portrait">
-        <header className="chapter-head">
-          <p className="byte" aria-label={`The eight answers: ${BYTE.split('').join(' ')}`}>
-            {BYTE.split('').map((b, k) => (
-              <span key={k} aria-hidden="true">
-                {b}
-              </span>
-            ))}
-          </p>
-          <p className="byte-reads">
-            <span className="visually-hidden">which reads as the letter </span>
-            <span aria-hidden="true">= </span>
-            {qed.letter}
-          </p>
-        </header>
-        <Slot fallback="portrait" />
-        <div className="prose">
-          {qed.body.map((p) => (
-            <p key={p.slice(0, 32)}>{p}</p>
-          ))}
-          <p className="tombstone" aria-label="End of proof">
-            <span aria-hidden="true" />
-          </p>
-        </div>
-      </section>
 
       <section className="closing" data-scene="portrait">
         <div className="prose">

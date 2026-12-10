@@ -1,6 +1,6 @@
-// The story view: eight chapters in life order. Each chapter is a yes-or-no
-// question and the answer it got, so the answers read as a row of eight bits.
-// The selfcheck asserts that row (see BYTE) and the numbers quoted below.
+// The story view: seven chapters in life order, with one interlude before the
+// last. Each chapter has a period, a title, a scene for the point field, its
+// body paragraphs, optional figures, and optional links into the work view.
 //
 // Facts trace to ~/Documents/personal/experience.md, and the quoted 2022
 // lines to the author's own learning log from that year. Images are
@@ -24,6 +24,8 @@ export type SceneId =
   | 'exists'
   | 'pulse'
   | 'mirror'
+  | 'ripple'
+  | 'vault'
 
 export type Figure =
   | { kind: 'code'; code: string; caption: string }
@@ -35,59 +37,67 @@ export interface Chapter {
   id: string
   period: string
   title: string
-  question: string
-  bit: 0 | 1
-  answer: string
   scene: SceneId
   body: string[]
   figures?: Figure[]
-  /** anchor of the matching entry in the work view */
-  work?: string
+  /** anchors of matching entries in the work view, with link labels */
+  work?: { id: string; label: string }[]
 }
 
 export const hero = {
-  lede: 'John Wheeler had a phrase for the idea that reality is made of answered questions. He called it "it from bit." I came across it recently, and I can\'t tell you whether he was right about the universe, but it described my own life better than I expected.',
-  invite: 'So here are eight yes-or-no questions, in the order I got them answered.',
-}
-
-export const premise = {
-  quote:
-    'That which we call reality arises in the last analysis from the posing of yes-no questions and the registering of equipment-evoked responses.',
-  source: 'John Archibald Wheeler, "Information, Physics, Quantum: The Search for Links"',
-  body: [
-    'In my research we do a small version of this on purpose. We measure a quantum gas, which pulls a little information out of it and disturbs it at the same time, and then we use what we learned to steer it.',
-    'Measure, model, act. Once I noticed that loop I started finding it in other places, like a robot on my counter and the way I ended up here at all. This page is built the same way, so each question below stays open until you scroll to it.',
-  ],
-  loop: ['measure', 'model', 'act'],
+  lede: "Most people only meet the last few years of someone's life, usually flattened into a resume. I'm also pretty bad at telling my own story live, so this is the longer version of how I ended up here.",
+  invite: 'If you just came for the projects, the research, or the PDFs, the work view is one click away.',
 }
 
 export const chapters: Chapter[] = [
   {
-    id: 'bit-1',
-    period: '2017 to 2020',
-    title: 'Pomona',
-    question: 'Was I where I was supposed to be?',
-    bit: 0,
-    answer: 'No.',
-    scene: 'drift',
+    id: 'ch-1',
+    period: 'Manteca',
+    title: 'Makulit',
+    scene: 'ripple',
     body: [
-      "I started college in 2017 at Cal Poly Pomona, as a business major I'd chosen for no real reason. It went about how you'd expect. I stopped going to class, and in 2019 the university academically disqualified me. After that I worked whatever jobs I could find, fell behind on rent, and moved back home.",
-      "Then COVID arrived, and for a long stretch the only people I saw were my family. I didn't notice what that was doing to me until things reopened and I had to talk to strangers again. Ordering food felt like a test I hadn't studied for. Some of that has never fully gone away.",
-      "So the first answer on this page is a no. I didn't get to choose it, and everything after it starts from there.",
+      "Growing up, the word everyone in my family used for me was makulit. In Tagalog it means restless, stubborn, always pushing buttons and touching everything you were just told not to touch. I threw tantrums when I didn't get my way, and I gave my mom a permanent scar on her knee because I bolted across the road and she fell chasing me while carrying my little brother.",
+      'The first dream I remember was becoming a surgeon, probably from something I saw on TV. After that I wanted to be an aeronautical engineer so I could be an engineer like my dad. That pattern stuck around for a long time. My interests were shallow at first, always sparked by whoever was in the room with me, and still completely genuine once they caught.',
+      "Home was loud in a good way. In a Filipino family, music is just part of the furniture, and there are plenty of old photos of my brothers and me gathered around instruments in a pretend band. When we weren't doing that, we were fighting over one shared computer and console to play Guild Wars, Mabinogi, and Dark Souls until we finally worked out a sharing system that held. Family trips were the same kind of chaotic fun, from theme parks and Yosemite hikes to the afternoon we packed too many people onto a platform boat, shifted to one side at once, and nearly tipped it into the lake. Everyone made it out fine, though one of my slippers is still down there.",
+      'My first real obsession started at a family friend\'s garage party when Madcon\'s "Beggin\'" came on and a friend of mine, let\'s call him Nico, started breakdancing. I thought it was the coolest thing I had ever seen. After that I taught myself toprocks, the 6-step, freezes, and eventually a windmill. I practiced at school, did mock battles at a family friend\'s house, taught other kids how to b-boy and b-girl, and even performed at a school assembly, which feels pretty embarrassing to think about now.',
     ],
   },
   {
-    id: 'bit-2',
-    period: '2020 to 2021',
-    title: 'The fork bomb',
-    question: 'Will one line of Bash really freeze a computer?',
-    bit: 1,
-    answer: 'Yes.',
+    id: 'ch-2',
+    period: 'Sierra High & Copperopolis',
+    title: 'A full heart',
+    scene: 'vault',
+    body: [
+      "By junior high and high school, almost my whole world ran through three places, and the biggest one was my youth group, YFL. After my first youth camp I joined our local household in Manteca, went to yearly retreats in Copperopolis, and played guitar and sang in music ministry. After meetings, a friend I'll call Gabe and I would mess around making beats in FL Studio and Ableton, and another friend, call him Eli, and I started filming short films together. One afternoon we decided to explore an abandoned building in Manteca because it looked haunted, tripped an alarm, and ended up riding home in the back of a police car. It sounds worse than it was, and now it's just a funny memory.",
+      "I was really invested in my faith back then, even with my doubts. Eventually a long conversation with an older leader in the group couldn't resolve some discrepancies I'd been noticing in what we were taught, and that was the moment I stepped away into agnosticism. Looking back, I appreciate having the room to question things and explore different ideas on my own.",
+      'At school, music and track took up everything else. I played marching and concert tuba all four years, which meant football games, competitions, and making marching-band trap remixes where I treated the tuba like an 808 bass. Somewhere along the way I also fell in love with singing because of R&B runs. The first time I really listened to one, I thought it was the coolest and most soothing thing a voice could do.',
+      'Track was where I found pole vault. I used to stay after practice watching two of the best vaulters at our school, let\'s call them Dante and Leo, right next to the long jump pit. One day a teammate we\'ll call Marco talked me into trying it and brought me over to Coach Miller. After a few basic drills I went through "push, settle, jump" and cleared my very first attempt, and Coach Miller called me a natural. That felt like a canon moment. I trained with Dante and Leo trying to chase their record, won a bunch of meets, and made it all the way to the California Master\'s meet, where I got completely psyched out and scratched out because it fell on the same day as Sierra High School graduation.',
+      'Even with all the small detours and embarrassments, the honest summary of those years is simple. My heart was full.',
+    ],
+  },
+  {
+    id: 'ch-3',
+    period: 'Pomona & Fullerton',
+    title: 'First time away from home',
+    scene: 'drift',
+    body: [
+      "When I left for Cal Poly Pomona in 2017 as a business major I'd picked for no real reason, it was my first time living away from home after growing up fairly sheltered. For the first week in the dorms I was shy. Then my roommate, let's call him Devon, pulled me out of my shell, and everything flipped fast.",
+      "Suddenly I was exuding confidence. Dorm life was chaotic in ways that probably don't belong on a public website. I rushed a fraternity, dropped with most of my pledge brothers, tried and failed to start our own, and then pledged and crossed into another one out in Fullerton. I met really great people and made a ton of memories. The problem was that school dropped to dead last, and the faith I'd grown up with barely crossed my mind anymore.",
+      'Even in the middle of all that, there was one odd clue that didn\'t fit the rest of my transcript. In December 2018, for a philosophy class, I read Turing and Searle and wrote a paper asking whether "true AI" was a myth or a real possibility. I argued it was only a matter of time, because "we humans are a race that, time after time, exceed our own limitations." I didn\'t know how to write real code yet, and I was failing business school, so I turned the paper in and forgot about it.',
+      'Then the bill came due. In 2019 Pomona academically disqualified me. I moved into a house with my dorm mates, worked at Stater Bros and whatever other jobs I could find, and kept letting my lifestyle and irresponsibility get ahead of my rent. Eventually my roommates had enough of the late bills, I moved back home to Manteca, and right after that COVID hit.',
+      "Going from being out every single day with dorm mates and fraternity brothers to sitting in my room seeing only my family was strange in a way I didn't fully register until things reopened. Online MMORPGs like PSO2, Dragon Raja, Iruna Online, and Final Fantasy XIV (a friend I met in PSO2 actually bought the game and its expansion for me) kept a real sense of community alive on my screen. Out in the real world, ordering food from a stranger suddenly felt like a test I hadn't studied for.",
+    ],
+  },
+  {
+    id: 'ch-4',
+    period: 'Ono & Modesto',
+    title: 'Starting over from the back room',
     scene: 'fork',
     body: [
-      "Things shifted when Ono Hawaiian BBQ partly reopened and I picked up shifts there again. A coworker named Omar noticed a spark in me that I hadn't felt in a while. He started talking to me about computer science and the Internet of Things, and during dead hours we'd tinker on an old spare computer in the back.",
-      'Our favorite experiment was a fork bomb, a tiny script that spawns copies of itself until the machine runs out of room to breathe. First we built one in C++, then we shrunk the whole idea down to a single line of Bash.',
-      "When we ran it the screen locked solid. We laughed, hit reboot, and the machine came right back up. It was a goofy thing to get excited about, but it broke a long dry spell where I hadn't been curious about much of anything. Looking back, that afternoon was when things started moving again.",
+      "Things finally budged when Ono Hawaiian BBQ partly reopened and I picked up shifts again. A coworker, let's call him Sam, noticed a spark in me that I hadn't felt in a while. During dead hours he talked to me about computer science and the Internet of Things, and we'd tinker on an old spare computer in the back. Our favorite experiment was a fork bomb, first in C++ and then shrunk down to one line of Bash. When we ran it the screen locked solid. We laughed, hit reboot, and the machine came right back up. It was a goofy thing to get excited about, and it broke a long dry spell where I hadn't been curious about much of anything.",
+      "In 2021 I took the leap back to Modesto Junior College on a light load so I could rebuild the basics. At first I just went to class and kept to myself, a completely different person than I had been in Southern California. In my second semester I met a guy I'll call Kai, a huge tech nerd who loved hacking and seemed to know everything. Around the same time someone showed me Vim, a friend gave me a microcontroller kit whose first program blinked an LED, and my curiosity got completely away from me.",
+      'In October 2022 I started a learning log, in my words back then, "to avoid potential memory loss due to brain overload." It reads like a list of rabbit holes. Rewriting my editor config in Lua, starting Rust, dual-booting Ubuntu, wondering about Arch Linux ("hopefully I won\'t break my computer"), and staying an extra half hour after hanging up on Discord until my NVIDIA drivers finally worked. One entry still stands out to me. I planned a 555 timer circuit oscillating at 40 Hz before I could even read a schematic, because I\'d read researchers were studying that frequency and my mom wasn\'t sleeping well.',
+      'Gradually I found my way back into a real room of people. I started hanging around the library group where the STEM tutors and classmates sat, mostly sitting down at first and letting friends walk over. That is where I met my girlfriend, where a bunch of us started The Seedling Project and built it between studying, and where I ended up tutoring computer science through MESA in my last semester. I left Modesto with four associate degrees with honors and transferred to San Jose State in physics, because physics was the one major that let me keep computer science, math, and physics together.',
     ],
     figures: [
       {
@@ -96,109 +106,33 @@ export const chapters: Chapter[] = [
         caption: "The classic one-liner. Please don't run it on a machine you need.",
       },
     ],
+    work: [{ id: 'education', label: 'The record for this chapter' }],
   },
   {
-    id: 'bit-3',
-    period: '2021 to 2024',
-    title: 'Modesto',
-    question: 'Did I have to choose between computer science, math, and physics?',
-    bit: 0,
-    answer: 'No.',
-    scene: 'braid',
-    body: [
-      "In 2021 I enrolled at Modesto Junior College and took a light load on purpose, so I could rebuild the basics. By my second year I was all in. Getting back into C++ was hard at first, right up until a friend showed me Vim, and after that my curiosity got away from me.",
-      'In October 2022 I started a learning log, in my words at the time, "to avoid potential memory loss due to brain overload." It reads like a list of rabbit holes. I rewrote my editor config in Lua, started the Rust book, dual-booted Ubuntu, and wondered about trying Arch Linux, which I run now. Back then I wrote, "hopefully I won\'t break my computer." A friend gave me a microcontroller kit, and my first programs on it turned an LED on, slept, and turned it off. One night a classmate was helping me set something up over Discord, and it turned into six or seven hours of reinstalling NVIDIA drivers. We gave up and hung up, and I stayed another half hour until it worked.',
-      'Two entries from that log stand out to me now. In one, a professor had given me ideas for electronics projects, and I planned a 555 timer circuit that oscillates at 40 Hz, even though I couldn\'t read a schematic yet. I\'d read that MIT researchers were studying that frequency, and my mom wasn\'t sleeping well. In the other I\'d been looking at three.js demos, and I wrote that I was "motivated to make a creative personal portfolio." It took a few tries, and this is the latest one.',
-      'Computer science was my major, but I liked math just as much, and physics too. I never managed to rank them, so I kept all three. I left Modesto with four associate degrees with honors, in computer science, mathematics, physics, and language and rationality.',
-      "My best memories from those years are at a library table. A few of us started The Seedling Project, an educational site for STEM students, and we'd study physics, math, and programming together in between building it. I led the development on a team of twenty, and the project reached the finals of the college's Solve Community Challenges competition. In my last semester I also tutored computer science through the MESA program, because it had plenty of math and science tutors and nobody for programming.",
-      'I transferred to San Jose State as a physics major, since physics was the one degree that let me keep all three.',
-    ],
-    work: 'education',
-  },
-  {
-    id: 'bit-4',
-    period: '2024 to 2025',
-    title: 'Real hardware',
-    question: 'Would the code still work on a real quantum computer?',
-    bit: 1,
-    answer: 'Yes.',
-    scene: 'circuit',
-    body: [
-      'At San Jose State I got really into quantum computing. It sat right where physics and computer science overlap, and honestly, I also thought it was cool.',
-      "The project I put the most into started as a picture of a circuit. It was Shor's 9-qubit code, which protects one fragile qubit by spreading its information across nine. I rebuilt it gate by gate in Qiskit and tested it on a simulator first. Then I sent it to a real IBM quantum computer.",
-      "On that hardware the unprotected circuit came back with a fidelity of 0.487, which is about what a coin flip gets you. With Shor's code it came back at 0.846. Seeing a real machine give a better answer because of something I'd copied out of a diagram was a pretty surreal feeling.",
-      'The next summer, in the Womanium and WISER quantum program, I added a quantum optimization algorithm called QAOA to an existing portfolio optimization pipeline and benchmarked it against CPLEX, a classical solver, on a 31-bond problem. The quantum step alone landed a median 5.6% from the optimum, and about 20 evaluations of a classical local search closed that to 0.02%. It was a small problem, so I wouldn\'t read too much into it. In both projects I enjoyed the same part, which was working through the math and mapping it to code until I could watch it run.',
-    ],
-    figures: [
-      {
-        kind: 'readout',
-        from: '0.487',
-        to: '0.846',
-        caption: "Fidelity on IBM Quantum hardware, unprotected and then with Shor's 9-qubit code.",
-      },
-      {
-        kind: 'image',
-        media: 'qaoa',
-        caption:
-          'From the QAOA benchmark: optimizer iterations to the last improvement, by circuit depth.',
-        link: 'https://github.com/zeapsu/WISER_Optimization_VG',
-      },
-    ],
-    work: 'quantum',
-  },
-  {
-    id: 'bit-5',
-    period: '2026',
-    title: 'The lab',
-    question: 'Can it run 1,880 times faster and still give the same answer?',
-    bit: 1,
-    answer: 'Yes.',
-    scene: 'ratio',
-    body: [
-      'In February 2026 I joined Dr. Hilary Hurst\'s theoretical physics group at San Jose State as a research assistant. We simulate a spinor Bose-Einstein condensate, a gas of atoms cold enough to behave like one quantum object, while it\'s being weakly measured. A weak measurement pulls a little information out of the gas and disturbs it a little in the process. We feed that measurement record back in to steer the gas. It\'s a closed feedback loop on a quantum system, and it\'s the closest thing to "it from bit" that I\'ve actually been able to run.',
-      'Dr. Hurst wrote the original solver, and my work has been everything around it. I packaged her simulator and the research tools into a Python library called quantum_gases, and I built the interface we use to send batches of runs to the university cluster and pull the results back. I checked that ground states are normalized to an error of 2e-16 and that domain walls, the boundaries between regions of opposite spin, have widths that scale with interaction strength the way theory predicts. I also fitted how the number of domain walls depends on how fast the gas is quenched, and compared the exponent with Kibble-Zurek theory.',
-      'The result I enjoy telling people about is a speedup. Building the kinetic matrix used to take 161 seconds at 2,048 grid points. After I vectorized it the same step takes 85.6 milliseconds, about 1,880 times faster, and the output is identical down to the last bit.',
-      "In October 2026 I presented a poster on this work at the American Physical Society's Far West Section meeting. Right now I'm focused on using feedback to prepare a target state and keep it there.",
-    ],
-    figures: [
-      {
-        kind: 'readout',
-        from: '161 s',
-        to: '85.6 ms',
-        caption:
-          'Kinetic-matrix construction at 2,048 grid points, before and after. The output is bit-identical.',
-      },
-    ],
-    work: 'research',
-  },
-  {
-    id: 'bit-6',
-    period: 'October 2026',
-    title: 'The stumble',
-    question: 'Is a better tool the same thing as an answer?',
-    bit: 0,
-    answer: 'No.',
+    id: 'ch-5',
+    period: 'San Jose',
+    title: 'Real hardware, and drifting back',
     scene: 'table',
     body: [
-      'Early in the lab I gravitated toward tooling, because building infrastructure is comfortable for me. Dr. Hurst called part of that "productive procrastination," and she had a point.',
-      'That hit home at the APS meeting. Experimental talks ran ahead of the poster session, and one speaker put a slide up showing an optical table packed with lasers and lenses. Up to that point my condensate only lived inside Python arrays. Seeing the physical bench made the simulation click into the real world.',
-      'At my poster afterward, a professor from San Diego started tossing out ideas for counting domain walls. I froze up for a second, second-guessing whether my explanation even held water. I talked my way through it anyway, and when it clicked for him I realized I understood more of the physics than I had been giving myself credit for.',
-      "The stumble still taught me something. I'd been focused so hard on one piece of the problem that I'd lost sight of the question it was supposed to serve. Part of that was how I'd been using AI. I started out afraid to use it, then used it for everything, then got a little obsessed with controlling it, and along the way I let it do some of my understanding for me. I've been taking that back. I work the math out by hand before I rely on a result, I have agents set exercises that I solve myself, and I'm trying to write more of my own first drafts, since writing is where a lot of my thinking happens.",
+      "My first two semesters at San Jose State were genuinely fun, mostly because of Dr. Betre's office hours with two classmates, let's call them Maya and Luis, and taking judo, which was the most different thing I'd tried in a long time. I also fell hard into quantum computing, rebuilding Shor's 9-qubit error-correction code from a circuit diagram and sending it to a real IBM quantum computer just to see if something I'd wired up from a picture would actually hold up on physical hardware.",
+      "In February 2026 I joined Dr. Hilary Hurst's theoretical physics group as a research assistant, simulating a weakly measured spinor Bose-Einstein condensate. Dr. Hurst wrote the original solver, and my work became everything around it, packaging the simulator, running batches on the university cluster, checking the physics, and speeding up the slow parts.",
+      'Still, if I\'m being honest, Modesto stayed warmer in my memory than San Jose State. Somewhere in those two years I slowly started drifting back toward isolating myself. Early in the lab I gravitated toward tooling because building infrastructure felt safe, and Dr. Hurst fairly called part of that "productive procrastination."',
+      "That landed at the APS meeting in October 2026. An experimental speaker put up a slide of an optical table packed with lasers and lenses, and my condensate finally clicked out of Python arrays and into the real world. At my poster afterward, a professor started throwing out ideas for counting domain walls. I froze for a second, doubting whether my explanation even held water, talked my way through it anyway, and realized I understood more of the physics than I'd been giving myself credit for. Around the same time I had to admit how I'd been using AI. I went from afraid of it, to using it for everything, to letting it do too much of my thinking and writing for me. I've been taking that back by working the math out by hand and writing my own first drafts again.",
+    ],
+    work: [
+      { id: 'research', label: 'The research record' },
+      { id: 'quantum', label: 'Quantum projects' },
     ],
   },
   {
-    id: 'bit-7',
-    period: '2026',
-    title: 'The dining table',
-    question: 'Could something I built reach the people at my own dining table?',
-    bit: 1,
-    answer: 'Yes.',
+    id: 'ch-6',
+    period: 'The dining table',
+    title: 'Out from behind the monitor',
     scene: 'robot',
     body: [
-      "I'd wanted a homelab since community college, and in the spring of 2026 I finally got a Jetson Orin Nano, a small computer made for running AI models on the device itself. It has 8 GB of memory and it made me feel powerful, which is a little funny to admit. It has been on ever since. One of the things it runs is Delta, a personal finance dashboard I built that keeps my bank data in a file on my own machine and lets my own agent read the same numbers I see.",
-      "Next came a Reachy Mini, a desktop robot with big round eyes and twin antennas that my girlfriend and I assembled together. The first night I brought it out for my family, it sat plugged into my laptop on the counter while my parents and brothers crowded around the dining table testing the built-in conversation app. Within minutes they were trading jokes with it and getting it to answer back in Tagalog.",
-      "Up until then, almost everything I'd worked on stayed trapped behind a monitor. Seeing them light up made it obvious that the things I build can land in the room with people who will never care about the code underneath.",
-      "Once I wanted the robot off my laptop and running headless on the Jetson, I started building Reachy Bridge. Most of the code is written by coding agents that I steer in separate milestone lanes, while I review and merge every pull request and verify each change on the powered robot. Nearly every tough bug lived right at the hardware boundary, from compiling GStreamer's webrtcsink from source for ARM64 to get camera video moving, to chasing down a silent speaker after an OS update renumbered the ALSA cards and zeroed a PipeWire volume control. Moving the controller from Python to a single Rust binary with an embedded dashboard dropped its memory footprint from 61 MB to around 6 MB, and the power, wake, and handoff bugs we hit now live as regression tests in the simulator.",
+      "I'd wanted a homelab since community college, and in spring 2026 I finally got a Jetson Orin Nano. It has 8 GB of memory and fits in my hand, and it made me feel powerful, which is a little funny to admit. One of the first things I put on it was Delta, a personal finance dashboard that keeps my data on my own machine.",
+      'Next came a Reachy Mini, a desktop robot with big round eyes and twin antennas that my girlfriend and I assembled together. The first night I brought it out for my family, it sat plugged into my laptop on the kitchen counter while my parents and brothers crowded around the dining table testing the conversation app. Within minutes they were cracking jokes with it and getting it to answer back in Tagalog.',
+      "Almost everything I'd built since 2021 had lived behind a monitor. Watching my family light up around the table made it obvious that the things I build can land in the same room as people who will never care about the code underneath. Getting the robot off my laptop and onto the Jetson turned into Reachy Bridge, steering coding agents while I review, merge, and debug every change on the powered hardware myself. Long term, closing the gap between a desk robot and a physical lab partner scientists can actually trust beside real hardware is the work that pulls me forward.",
     ],
     figures: [
       {
@@ -206,39 +140,34 @@ export const chapters: Chapter[] = [
         media: 'reachy',
         caption: 'The Reachy Mini on its Jetson host, with ESP32 firmware running on the breadboard.',
       },
-      {
-        kind: 'image',
-        media: 'delta',
-        caption: 'Delta, running on sample data. No real account numbers appear in this screenshot.',
-        link: 'https://github.com/zeapsu/Delta',
-      },
     ],
-    work: 'reachy-bridge',
+    work: [
+      { id: 'reachy-bridge', label: 'The hardware work' },
+      { id: 'delta', label: 'Delta' },
+    ],
   },
   {
-    id: 'bit-8',
-    period: 'Next',
-    title: 'Unfinished',
-    question: 'Is the proof finished?',
-    bit: 0,
-    answer: 'No.',
+    id: 'ch-7',
+    period: 'Back in Manteca',
+    title: 'Reborn into a loop',
     scene: 'loop',
     body: [
-      "Most of what I care about keeps circling the same loop, where you measure something, estimate what state it's in, and feed that back into what you do next. In the lab that happens to a simulated quantum gas, and at home it happens on a small desktop robot. In engineering it goes by sensing, estimation, and control.",
-      "What pulls me forward is moving that loop off the screen and onto physical machines. Long term, I want to help build robotic lab partners that can work beside scientists at a bench, alongside scientific models open enough for other researchers to use. Right now there's a big gap between a desk robot on a Jetson and a machine you'd trust next to real hardware, and closing that gap is the work I want next.",
-      "So the last answer is a no, which seems right for something I'm still in the middle of.",
+      "Since graduating, I've been back in my room in Manteca more than I'd like, and it echoes the stretch after Pomona closely enough that right now feels a little heavy sometimes. In a weird way, it feels like I've been reborn into a loop. Back in Pomona I was exuding confidence without even trying. Now I'm timid again, and it takes me a while to warm up to people.",
+      "I'm definitely more responsible than I was back then, though not everything got left behind. Some old habits carried over, and a few old battles just showed up in different forms. I'm still learning how to connect properly again, and my girlfriend has helped a lot with that.",
+      "Still, putting all of this next to each other makes one thing clearer. The makulit kid touching everything in the room, the teenager turning a marching tuba into an 808 and clearing a pole vault on try one, the guy who crashed in Pomona, and the person rebuilding himself through physics and robots aren't separate people. In math there are two ways to prove something exists. You can argue that it has to, or you can build one and point at it. I've always been better at the second way, even if this one is still unfinished.",
     ],
   },
 ]
 
-// A chapter-sized pause between bit 7 and bit 8 that asks no question.
+// A chapter-sized pause between the sixth and seventh chapters.
 export const interlude = {
   id: 'garden',
+  period: 'Between chapters',
   title: 'The garden',
   scene: 'garden' as SceneId,
   body: [
-    "Not everything I make is an answer to something. Gubba's Porch is a small Zen garden for the browser. It's real 3D drawn to look 8-bit, with models built in Blender, cel shading, and ordered dithering. It started as a silly side project to blow off some steam during a stressful stretch.",
-    "You pick a rake off the wall and draw lines in the sand. If you'd rather just watch, Gubba will get up and rake it for you.",
+    "Not everything I make is supposed to prove a point. Gubba's Porch is a small Zen garden for the browser, real 3D drawn to look 8-bit with Blender models, cel shading, and ordered dithering. It started as a silly side project to blow off steam during a stressful stretch.",
+    'You pick a rake off the wall and draw lines in the sand, or let Gubba get up and rake it for you.',
   ],
   figure: {
     kind: 'image',
@@ -249,17 +178,4 @@ export const interlude = {
   } as Figure,
   cta: { label: 'Enter the garden', href: 'https://zeapsu.github.io/gubbas-porch/' },
   work: 'gubbas-porch',
-}
-
-// The eight answers in order. 01011010 is ASCII Z, and it is a palindrome.
-export const BYTE = '01011010'
-
-export const qed = {
-  id: 'qed',
-  body: [
-    "Those are the eight answers in order. Read as a single byte they're the letter Z, the first letter of zeapsu, which is my last name spelled backwards with su added for superuser. I'll admit I arranged the questions so it would come out that way, but I didn't have to change any of the answers.",
-    "The byte also reads the same forwards and backwards, which I didn't plan and like a lot.",
-    "In math there are two ways to prove that something exists. You can argue that it has to, or you can build one and point at it. I've always been better at the second way.",
-  ],
-  letter: 'Z',
 }

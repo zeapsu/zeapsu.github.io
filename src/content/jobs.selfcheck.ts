@@ -6,7 +6,7 @@ import assert from 'node:assert'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { site, modes, closing } from './site.ts'
-import { hero, premise, chapters, interlude, qed, BYTE } from './story.ts'
+import { hero, chapters, interlude } from './story.ts'
 import { intro as fragIntro, fragments, outro } from './fragments.ts'
 import * as work from './work.ts'
 
@@ -16,25 +16,20 @@ const html = read('index.html')
 const css = read('src/index.css')
 
 // Every string a visitor can read, per view.
-const storyText = JSON.stringify([hero, premise, chapters, interlude, qed, closing])
+const storyText = JSON.stringify([hero, chapters, interlude, closing])
 const fragText = JSON.stringify([fragIntro, fragments, outro])
 const workText = JSON.stringify(work)
 const allText = [storyText, fragText, workText, JSON.stringify(site)].join('\n')
 
-// 1. The story is eight chapters whose answers read as one byte.
+// 1. The story is seven chapters in order, each with a period, a title, and
+// a body of at least three paragraphs.
 assert.deepStrictEqual(
   chapters.map((c) => c.id),
-  [1, 2, 3, 4, 5, 6, 7, 8].map((n) => `bit-${n}`),
+  [1, 2, 3, 4, 5, 6, 7].map((n) => `ch-${n}`),
 )
-assert.strictEqual(chapters.map((c) => c.bit).join(''), BYTE, 'chapter bits spell BYTE')
-assert.strictEqual(BYTE, '01011010')
-assert.strictEqual(String.fromCharCode(parseInt(BYTE, 2)), qed.letter, 'BYTE is the ASCII code of the letter')
-assert.strictEqual(qed.letter, site.handle[0].toUpperCase(), 'the letter is the first letter of the handle')
-assert.strictEqual(BYTE, BYTE.split('').reverse().join(''), 'the copy says the byte is a palindrome')
-assert.strictEqual(outro.code, BYTE)
 for (const c of chapters) {
-  assert.strictEqual(c.answer, c.bit ? 'Yes.' : 'No.', `${c.id} answer matches its bit`)
-  assert.ok(c.question.endsWith('?'), `${c.id} is a question`)
+  assert.ok(c.period.trim(), `${c.id} has a period`)
+  assert.ok(c.title.trim(), `${c.id} has a title`)
   assert.ok(c.body.length >= 3, `${c.id} has a body`)
 }
 
@@ -54,7 +49,6 @@ for (const f of sources) {
 for (const [label, re] of [
   ['"quiet" as a mood word', /\bquiet/i],
   ['"Applied Math"', /applied math/i],
-  ['judo', /\bjudo\b/i],
 ] as const) {
   assert.ok(!re.test(allText), `copy contains ${label}`)
 }
@@ -73,10 +67,9 @@ const emails = sources.flatMap((f) => read(f).match(/[\w.+-]+@[\w-]+\.(com|net|o
 assert.deepStrictEqual(emails, [site.email], 'exactly one address, defined once in site.ts')
 assert.match(site.email, /^[\w.+-]+@[\w-]+\.com$/)
 
-// 4. The numbers the site quotes. Each must appear in the story and in the
-// work view, so the two can't drift apart.
+// 4. The numbers the site quotes. The work view carries the technical
+// record, so each one must appear there.
 for (const n of ['1,880', '161 s', '85.6 ms', '2,048', '2e-16', '0.487', '0.846', '5.6%', '0.02%', '61 MB', '31-bond']) {
-  assert.ok(storyText.includes(n), `story quotes ${n}`)
   assert.ok(workText.includes(n), `work view quotes ${n}`)
 }
 // The original solver is credited to its author in both views.
@@ -89,10 +82,13 @@ assert.ok(bridge && !bridge.links && /private/i.test(bridge.note ?? ''), 'reachy
 // 5. Links between views resolve.
 const workIds = new Set([...work.entries.map((e) => e.id), 'experience', 'education', 'honors', 'tools'])
 assert.strictEqual(work.entries.length, 5, 'five work entries')
-for (const c of [...chapters, interlude]) {
-  if (c.work) assert.ok(workIds.has(c.work), `${c.id} links to a missing work anchor ${c.work}`)
-}
-const storyIds = new Set([...chapters.map((c) => c.id), interlude.id, qed.id])
+const workLinks = [
+  ...chapters.flatMap((c) => (c.work ?? []).map((w) => [c.id, w.id] as const)),
+  [interlude.id, interlude.work] as const,
+]
+for (const [from, id] of workLinks) assert.ok(workIds.has(id), `${from} links to a missing work anchor ${id}`)
+for (const c of chapters) for (const w of c.work ?? []) assert.ok(w.label.trim(), `${c.id} work link has a label`)
+const storyIds = new Set([...chapters.map((c) => c.id), interlude.id])
 assert.strictEqual(new Set(fragments.map((f) => f.id)).size, fragments.length, 'fragment ids are unique')
 for (const f of fragments) {
   if (f.from) assert.ok(storyIds.has(f.from), `fragment ${f.id} links to a missing chapter ${f.from}`)

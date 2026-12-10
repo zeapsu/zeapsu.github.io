@@ -35,6 +35,8 @@ export const LAYERS = [
   'portrait-light',
   'avatar-light',
   'mirror',
+  'ripple',
+  'vault',
 ] as const
 export type LayerName = (typeof LAYERS)[number]
 
@@ -475,6 +477,75 @@ function pulse(): Density {
   return read(ctx, 0.86)
 }
 
+// Rings spreading out from a small red dot: three closed rings near the
+// centre, then broken arcs that thin and dim toward the edge.
+function ripple(): Density {
+  const [, ctx] = canvas()
+  const cx = 256
+  const cy = 256
+  const rings = 9
+  for (let k = 0; k < rings; k++) {
+    const t = k / (rings - 1)
+    const r = 30 + k * 24 + t * t * 14
+    const width = 2.8 - t * 1.4
+    const grey = Math.round(255 - t * 150)
+    ctx.strokeStyle = `rgb(${grey},${grey},${grey})`
+    ctx.lineWidth = width
+    if (k < 3) {
+      ring(ctx, cx, cy, r, width)
+      continue
+    }
+    // Each outer ring is a few arcs with gaps, turned a little from the last.
+    const arcs = 3 + (k % 2)
+    const turn = k * 0.61
+    for (let a = 0; a < arcs; a++) {
+      const start = turn + (a / arcs) * Math.PI * 2
+      const span = ((Math.PI * 2) / arcs) * (0.78 - t * 0.28)
+      ctx.beginPath()
+      ctx.arc(cx, cy, r, start, start + span)
+      ctx.stroke()
+    }
+  }
+  ctx.strokeStyle = '#fff'
+  accent(ctx, () => disc(ctx, cx, cy, 7))
+  return read(ctx, 0.88)
+}
+
+// A pole vault from the side: runway with stride ticks, the planting box, a
+// bent pole, the flight arc, two standards with the red crossbar, and the pit.
+function vault(): Density {
+  const [, ctx] = canvas()
+  const ground = 396
+  const box = 270
+  const apex = [box + 64, 120]
+  const k = (ground - apex[1]) / 110 ** 2
+  const arc = (x: number) => apex[1] + k * (x - apex[0]) ** 2
+  // runway and stride ticks
+  line(ctx, [[54, ground], [box + 14, ground]], 2)
+  ctx.strokeStyle = '#8a8a8a'
+  for (let x = 74; x <= box - 40; x += 30) line(ctx, [[x, ground + 6], [x, ground + 14]], 1.5)
+  ctx.strokeStyle = '#fff'
+  // planting box
+  line(ctx, [[box - 14, ground], [box, ground + 16], [box + 14, ground]], 2)
+  // bent pole, from the box up to the flight arc
+  ctx.lineWidth = 2.2
+  ctx.beginPath()
+  ctx.moveTo(box, ground + 12)
+  ctx.quadraticCurveTo(box - 34, 300, box + 18, arc(box + 18))
+  ctx.stroke()
+  // flight arc, from take-off over the bar and down into the pit
+  const pts: number[][] = []
+  for (let x = apex[0] - 110; x <= apex[0] + 106; x += 3) pts.push([x, arc(x)])
+  line(ctx, pts, 1.8)
+  // standards and crossbar
+  for (const x of [apex[0] - 26, apex[0] + 26]) line(ctx, [[x, ground], [x, 150]], 2.4)
+  accent(ctx, () => line(ctx, [[apex[0] - 32, 166], [apex[0] + 32, 166]], 3))
+  // landing pit
+  ctx.lineWidth = 1.5
+  ctx.strokeRect(apex[0] - 38, ground, 150, 34)
+  return read(ctx, 0.88)
+}
+
 // ---- image scenes -------------------------------------------------------
 
 async function load(url: string): Promise<HTMLImageElement> {
@@ -533,6 +604,8 @@ const BUILD: Record<LayerName, () => Density | Promise<Density>> = {
   'portrait-light': () => fromImage(portraitLight, 0.92),
   'avatar-light': () => fromImage(avatarLight, 0.92),
   mirror,
+  ripple,
+  vault,
 }
 
 export async function buildLayer(index: number, n: number): Promise<Float32Array> {
