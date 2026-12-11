@@ -36,7 +36,7 @@ export type ViewId = 'story' | 'work'
 export const closing = {
   title: 'Off the clock',
   body: [
-    "Off the clock I'm into fishing, pickleball, Marvel, scary movies, and hanging out with the cats. I also genuinely enjoy grocery shopping.",
+    "Outside of work I'm into fishing, pickleball, Marvel, scary movies, and hanging out with the cats. I also genuinely enjoy grocery shopping.",
     "There's music on all day, anything from UK garage, EDM, and dubstep to jazz, classical, or a JRPG soundtrack, depending on the hour.",
   ],
   contact:
