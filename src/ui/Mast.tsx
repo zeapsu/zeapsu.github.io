@@ -1,52 +1,34 @@
-import { site, modes } from '../content/site'
+import { site, type ViewId } from '../content/site'
 import { Exists, Psi } from './marks'
-import { hrefFor, intercept, type Go, type Route } from './route'
+import { hrefFor, intercept, type Go } from './route'
 
-// The top bar: the title, the story/work switch (first mode only), and the
-// switch between the two modes.
-export function Mast({ route, go, children }: { route: Route; go: Go; children?: React.ReactNode }) {
-  const { mode, view } = route
+// The top bar: the title and the story/work switch. Both marks are always in
+// the DOM and the ground decides which one shows, so the mark turns with the
+// page as the story scrolls from the prelude into the chapters.
+export function Mast({ view, go }: { view: ViewId; go: Go }) {
   return (
     <header className="mast">
-      <a className="wordmark" href={hrefFor('coherence')} onClick={intercept(go, 'coherence')}>
-        {mode === 'coherence' ? <Exists /> : <Psi />}
+      <a className="wordmark" href={hrefFor('story')} onClick={intercept(go, 'story')}>
+        <Exists className="mark-exists" />
+        <Psi className="mark-psi" />
         <span>{site.title}</span>
       </a>
-      {mode === 'coherence' && (
-        <nav className="views" aria-label="View">
-          <a
-            href={hrefFor('coherence', 'story')}
-            aria-current={view === 'story' ? 'page' : undefined}
-            onClick={intercept(go, 'coherence', 'story')}
-          >
-            Story
-          </a>
-          <a
-            href={hrefFor('coherence', 'work')}
-            aria-current={view === 'work' ? 'page' : undefined}
-            onClick={intercept(go, 'coherence', 'work')}
-          >
-            Work
-          </a>
-        </nav>
-      )}
-      <nav className="modes" aria-label="Mode">
+      <nav className="views" aria-label="View">
         <a
-          href={hrefFor('coherence')}
-          aria-current={mode === 'coherence' ? 'true' : undefined}
-          onClick={intercept(go, 'coherence', view)}
+          href={hrefFor('story')}
+          aria-current={view === 'story' ? 'page' : undefined}
+          onClick={intercept(go, 'story')}
         >
-          {modes.coherence.label}
+          Story
         </a>
         <a
-          href={hrefFor('decoherence')}
-          aria-current={mode === 'decoherence' ? 'true' : undefined}
-          onClick={intercept(go, 'decoherence')}
+          href={hrefFor('work')}
+          aria-current={view === 'work' ? 'page' : undefined}
+          onClick={intercept(go, 'work')}
         >
-          {modes.decoherence.label}
+          Work
         </a>
       </nav>
-      {children}
     </header>
   )
 }

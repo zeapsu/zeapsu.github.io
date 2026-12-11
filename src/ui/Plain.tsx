@@ -1,6 +1,6 @@
-import { site, closing, modes } from '../content/site'
+import { site, closing } from '../content/site'
 import { hero, chapters, interlude } from '../content/story'
-import { intro as fragIntro, fragments, outro } from '../content/fragments'
+import { fragments } from '../content/fragments'
 import { intro as workIntro, entries, experience, education } from '../content/work'
 import { media } from '../content/media'
 import { Entry, Rows, Honors, Tools, Contact } from './Work'
@@ -20,27 +20,17 @@ export function Plain() {
       <p>
         {site.name}, also {site.handle}
       </p>
+      {fragments.map((f) => (
+        <p key={f.id}>{f.tone === 'code' ? <code>{f.text}</code> : f.text}</p>
+      ))}
       <img className="work-portrait" src={p.src} alt={p.alt} width={p.w} height={p.h} />
       <Contact />
 
-      <h2>{modes.coherence.label}: the story</h2>
+      <h2>The story</h2>
       <p>{hero.lede}</p>
       <p>{hero.invite}</p>
       {chapters.map((ch, k) => (
         <section key={ch.id}>
-          {k === chapters.length - 1 && (
-            <>
-              <h3>{interlude.title}</h3>
-              <p>{interlude.period}.</p>
-              {interlude.body.map((t) => (
-                <p key={t.slice(0, 32)}>{t}</p>
-              ))}
-              <p>{interlude.figure.caption}</p>
-              <p>
-                <a href={interlude.cta.href}>{interlude.cta.label}</a>
-              </p>
-            </>
-          )}
           <h3>
             {k + 1}. {ch.title}
           </h3>
@@ -66,13 +56,24 @@ export function Plain() {
               {ch.work.map((w, i) => (
                 <span key={w.id}>
                   {i > 0 && ' · '}
-                  <a href={hrefFor('coherence', 'work', w.id)}>{w.label}</a>
+                  <a href={hrefFor('work', w.id)}>{w.label}</a>
                 </span>
               ))}
             </p>
           )}
         </section>
       ))}
+      <section>
+        <h3>{interlude.title}</h3>
+        <p>{interlude.period}.</p>
+        {interlude.body.map((t) => (
+          <p key={t.slice(0, 32)}>{t}</p>
+        ))}
+        <p>{interlude.figure.caption}</p>
+        <p>
+          <a href={interlude.cta.href}>{interlude.cta.label}</a>
+        </p>
+      </section>
       <h3>{closing.title}</h3>
       {closing.body.map((t) => (
         <p key={t.slice(0, 32)}>{t}</p>
@@ -93,19 +94,6 @@ export function Plain() {
       <Honors />
       <h3>What I work in</h3>
       <Tools />
-
-      <h2>{modes.decoherence.label}</h2>
-      <p>{fragIntro.body}</p>
-      <p>{fragIntro.hint}</p>
-      {fragments.map((f) => (
-        <p key={f.id}>
-          {f.tone === 'code' ? <code>{f.text}</code> : f.text}
-          {f.note ? ` ${f.note}` : ''}
-        </p>
-      ))}
-      <p>
-        <code>{outro.code}</code> {outro.body}
-      </p>
     </main>
   )
 }

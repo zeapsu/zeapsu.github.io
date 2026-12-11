@@ -134,7 +134,7 @@ export function Work({ go }: { go: Go }) {
         <p className="work-body">{intro.body}</p>
         <Contact />
         <p className="onward">
-          <a href={hrefFor('coherence')} onClick={intercept(go, 'coherence')}>
+          <a href={hrefFor('story')} onClick={intercept(go, 'story')}>
             Read the story instead
           </a>
         </p>

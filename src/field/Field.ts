@@ -3,7 +3,7 @@
 //   ink    dark points alpha-blended onto a transparent canvas (paper shows
 //          through), drawn straight to the screen
 //   light  additive points with motion trails over a slow interference
-//          pattern, composited opaque with a small red/cyan split
+//          pattern, composited over the ground with a small red/cyan split
 // Layers live in one float texture array and are fetched by gl_VertexID, so
 // there are no vertex buffers at all.
 import { LAYERS, buildLayer, type Look } from './scenes'
@@ -29,10 +29,13 @@ export interface Frame {
   time: number
   /** 0 calm .. 1 restless: scroll speed and mode */
   agitation: number
+  /** 0 .. 1 calms the light look's optics ahead of a turn to ink */
+  settle: number
   pointer: { x: number; y: number; k: number }
   /** base point diameter in CSS px */
   size: number
-  /** overall opacity, used to dip the field during a look change */
+  /** overall opacity, used to dip the field during a look change; the light
+   *  look's ground fades with it so the page ground shows through */
   fade: number
   color: [number, number, number]
   accent: [number, number, number]
@@ -153,10 +156,11 @@ void main() {
   vec2 off = (c * 0.012 + vec2(0.0012, 0.0)) * uSplit;
   float r = texture(uTrail, vUv + off).r;
   vec2 gb = texture(uTrail, vUv - off).gb;
-  vec3 col = uGround + bg * (1.0 - 0.55 * dot(c, c) * 4.0) + vec3(r, gb) * uFade;
+  vec3 col = uGround + bg * (1.0 - 0.55 * dot(c, c) * 4.0) + vec3(r, gb);
   col *= 1.0 - 0.38 * smoothstep(0.25, 0.85, length(c));
   col += (hash(px + fract(uTime) * 91.0) - 0.5) * 0.028;
-  o = vec4(col, 1.0);
+  // premultiplied: during a look change the CSS ground shows through
+  o = vec4(max(col, 0.0) * uFade, uFade);
 }`
 
 // Sampled layers are kept per point count so a remount after a lost context
@@ -187,6 +191,7 @@ export class Field {
   private flip = 0
   private float = false
   private dead = false
+  private lastLook: Look | null = null
   private uniforms = new Map<WebGLProgram, Map<string, WebGLUniformLocation | null>>()
   private canvas: HTMLCanvasElement
   onLayer: (() => void) | null = null
@@ -343,16 +348,27 @@ export class Field {
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA)
       this.drawPoints(f, dpr, 0.92, false)
+      this.lastLook = 'ink'
       return
     }
 
     this.ensureTargets()
+    // Coming back from ink, the trails still hold the last light frame.
+    if (this.lastLook !== 'light') {
+      gl.clearColor(0, 0, 0, 0)
+      for (const t of this.targets) {
+        gl.bindFramebuffer(gl.FRAMEBUFFER, t.fbo)
+        gl.clear(gl.COLOR_BUFFER_BIT)
+      }
+      this.lastLook = 'light'
+    }
     const prev = this.targets[this.flip]
     const next = this.targets[1 - this.flip]
     this.flip = 1 - this.flip
-    // A still frame has no history to keep: decay 0 makes it exact.
+    // A still frame has no history to keep: decay 0 makes it exact. Settling
+    // shortens the trails so streaks condense into points.
     const still = f.time === 0
-    const decay = still ? 0 : 0.8 + 0.1 * Math.min(1, f.agitation)
+    const decay = still ? 0 : (0.8 + 0.1 * Math.min(1, f.agitation)) * (1 - 0.5 * f.settle)
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, next.fbo)
     gl.disable(gl.BLEND)
@@ -379,8 +395,8 @@ export class Field {
     gl.uniform2f(this.u(c, 'uRes'), w, h)
     gl.uniform1f(this.u(c, 'uTime'), f.time)
     gl.uniform1f(this.u(c, 'uDpr'), dpr)
-    gl.uniform1f(this.u(c, 'uSplit'), 0.22 + f.agitation * 2.0)
-    gl.uniform1f(this.u(c, 'uWave'), 0.075)
+    gl.uniform1f(this.u(c, 'uSplit'), (0.22 + f.agitation * 2.0) * (1 - f.settle))
+    gl.uniform1f(this.u(c, 'uWave'), 0.075 * (1 - 0.85 * f.settle))
     gl.uniform1f(this.u(c, 'uFade'), f.fade)
     gl.uniform3f(this.u(c, 'uGround'), ...f.ground)
     const t = f.time

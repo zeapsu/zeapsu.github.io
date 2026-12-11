@@ -21,20 +21,13 @@ export const site = {
   ],
 }
 
-// The two modes and the work view. `ground` is the page ground each one
-// owns; it has to agree with the token blocks in index.css and with the
+// The two grounds. The page opens on the dark one for the prelude and turns
+// to paper where the story starts; the work view is always on paper. Each
+// `ground` has to agree with the token blocks in index.css and with the
 // pre-paint script in index.html (the selfcheck holds all three together).
 export const modes = {
-  coherence: {
-    label: 'Coherence',
-    ground: '#ece7dc',
-    blurb: 'The story in order.',
-  },
-  decoherence: {
-    label: 'Decoherence',
-    ground: '#060609',
-    blurb: 'The same person, out of order.',
-  },
+  coherence: { ground: '#ece7dc' },
+  decoherence: { ground: '#060609' },
 } as const
 
 export type ModeId = keyof typeof modes
@@ -43,8 +36,8 @@ export type ViewId = 'story' | 'work'
 export const closing = {
   title: 'Off the clock',
   body: [
-    "Off the clock I'm into fishing, judo, souls-like games, the occasional MMO, and pickleball. I watch a lot of Marvel and a lot of scary movies, and I spend as much time as I can with my family and the cats.",
-    "There's music on all day. It could be R&B, UK garage, EDM, dubstep, jazz, classical, or a JRPG soundtrack, depending on the hour. I also genuinely enjoy grocery shopping.",
+    "Off the clock I'm into fishing, pickleball, Marvel, scary movies, and hanging out with the cats. I also genuinely enjoy grocery shopping.",
+    "There's music on all day, anything from UK garage, EDM, and dubstep to jazz, classical, or a JRPG soundtrack, depending on the hour.",
   ],
   contact:
     "I'm open to research and engineering work in robotics, AI systems, and scientific software. If any of this is close to what you do, I'd like to hear from you.",

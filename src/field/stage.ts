@@ -14,6 +14,9 @@ export interface Stage {
   rectB: Rect
   /** 0 calm .. 1 restless, on top of what scroll speed adds */
   agitation: number
+  /** 0 .. 1 settles the light look before it turns to ink: no colour split,
+   *  short trails, faint fringes, and scroll speed no longer stirs it */
+  settle: number
   /** false parks the field (work view, plain view) */
   active: boolean
 }
@@ -21,13 +24,15 @@ export interface Stage {
 const still: Rect = { x: 0, y: 0, s: 1, r: 0 }
 
 export const stage: Stage = {
-  look: 'ink',
+  // index.html has already put the page on its starting ground
+  look: typeof document !== 'undefined' && document.documentElement.dataset.mode === 'decoherence' ? 'light' : 'ink',
   from: 'wave',
   to: 'wave',
   mix: 0,
   rectA: still,
   rectB: still,
   agitation: 0,
+  settle: 0,
   active: false,
 }
 

@@ -1,5 +1,5 @@
-import { Fragment, useEffect, useRef, useState } from 'react'
-import { site, closing } from '../content/site'
+import { useEffect, useRef, useState } from 'react'
+import { site, closing, type ModeId } from '../content/site'
 import { hero, chapters, interlude, type Chapter, type Figure as Fig } from '../content/story'
 import { media } from '../content/media'
 import { stage, invalidate, smooth, REDUCED } from '../field/stage'
@@ -7,22 +7,32 @@ import { whenReady } from '../field/ready'
 import type { Rect } from '../field/Field'
 import type { SceneId } from '../content/story'
 import { Figure } from './marks'
-import { hrefFor, intercept, type Go } from './route'
+import { Prelude } from './Prelude'
+import { placePrelude, stillPrelude } from './prelude-place'
+import { applyMode, hrefFor, intercept, type Go } from './route'
 
-// The story view. Every section carries a slot, an empty box that marks where
-// the field should draw that section's scene. The director below reads the
-// slots on scroll and blends between neighbours, so layout stays in CSS: a
-// slot is sticky beside the text on wide screens and scrolls inline on
-// narrow ones.
+// The story view, one scroll in three parts. The prelude runs on the dark
+// ground; the seam below it is an empty band where the field settles, the
+// page turns to paper, and the portrait lands in the hero; then the chapters.
+// Every story section carries a slot, an empty box that marks where the field
+// should draw that section's scene. The director below reads the slots on
+// scroll and blends between neighbours, so layout stays in CSS: a slot is
+// sticky beside the text on wide screens and scrolls inline on narrow ones.
 
 function slotRect(el: Element): Rect {
   const r = el.getBoundingClientRect()
   return { x: r.left + r.width / 2, y: r.top + r.height / 2, s: Math.min(r.width, r.height) / 2, r: 0 }
 }
 
+// Seam progress at which the ground turns. Turning back happens a little
+// earlier, so a scroll that stops on the line doesn't flicker.
+const TURN = 0.5
+const TURN_BACK = 0.44
+
 /**
- * Drives `stage` from scroll, and reports the chapter under the reading line
- * (`active`) and the last chapter scrolled into (`reached`).
+ * Drives `stage` and the page ground from scroll, and reports the chapter
+ * under the reading line (`active`) and the last chapter scrolled into
+ * (`reached`).
  */
 function useDirector(onChange: (active: number, reached: number) => void) {
   const cb = useRef(onChange)
@@ -32,21 +42,111 @@ function useDirector(onChange: (active: number, reached: number) => void) {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]'))
     const slots = sections.map((s) => s.querySelector('.slot') ?? s)
     const heads = Array.from(document.querySelectorAll<HTMLElement>('.chapter'))
+    const pre = document.querySelector<HTMLElement>('.prelude')
+    const preStage = pre?.querySelector<HTMLElement>('.prelude-stage') ?? null
+    const seam = document.querySelector<HTMLElement>('.cohere-seam')
+    const frags = pre ? Array.from(pre.querySelectorAll<HTMLElement>('.frag')) : []
     if (!sections.length) return
 
-    stage.look = 'ink'
-    stage.agitation = 0
     stage.active = true
+    // Upload the layers the seam turns between before anyone gets there.
+    void whenReady(['avatar', 'loop', 'portrait'], 'light')
+    void whenReady(['portrait'], 'ink')
 
-    let intro = !REDUCED && scrollY < 40
-    let introT = 0
+    let mode: ModeId | null = null
+    const turn = (m: ModeId) => {
+      stage.look = m === 'coherence' ? 'ink' : 'light'
+      if (m !== mode) {
+        mode = m
+        applyMode(m)
+      }
+    }
+
+    // Where the hero sits once it has been scrolled to: the scroll padding
+    // that clears the mast.
+    let rest = 0
+    const measure = () => {
+      rest = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0
+    }
+    measure()
+
     let raf = 0
     let last = { active: -2, reached: -2 }
 
     const update = () => {
       raf = 0
+      const vw = innerWidth
       const vh = innerHeight
       const c = vh * 0.5
+
+      let active = -1
+      let reached = -1
+      heads.forEach((h, k) => {
+        const r = h.getBoundingClientRect()
+        if (r.top < c) reached = k
+        if (r.top < c && r.bottom > c) active = k
+      })
+      if (active !== last.active || reached !== last.reached) {
+        last = { active, reached }
+        cb.current(active, reached)
+      }
+
+      const heroTop = sections[0].getBoundingClientRect().top
+
+      if (pre && seam && !REDUCED && heroTop > rest) {
+        const f = placePrelude(pre, frags, vw, vh)
+        const sr = seam.getBoundingClientRect()
+        // 0 as the seam enters the bottom of the screen, 1 as the hero
+        // comes to rest under the mast.
+        const u = Math.min(1, Math.max(0, (vh - sr.top) / (sr.height + vh - rest)))
+        if (u <= 0) {
+          if (preStage) preStage.style.opacity = ''
+          stage.from = f.from
+          stage.to = f.to
+          stage.mix = f.mix
+          stage.rectA = f.rectA
+          stage.rectB = f.rectB
+          stage.agitation = f.agitation
+          stage.settle = 0
+          turn('decoherence')
+        } else {
+          // Fade the last prelude line out before the unpinned stage reaches the mast.
+          if (preStage) preStage.style.opacity = (1 - smooth(u / 0.18)).toFixed(3)
+          // The last line's scene gathers into the portrait where the hero's
+          // slot will be at rest, and holds there while the hero rises to it.
+          const k = smooth(u / 0.44)
+          const target = slotRect(slots[0])
+          target.y -= heroTop - rest
+          stage.from = f.from
+          stage.to = 'portrait'
+          stage.mix = k
+          stage.rectA = f.rectA
+          stage.rectB = target
+          stage.agitation = 0.16 * (1 - k)
+          stage.settle = smooth(u / 0.46)
+          turn(u >= (mode === 'coherence' ? TURN_BACK : TURN) ? 'coherence' : 'decoherence')
+        }
+        invalidate()
+        return
+      }
+
+      if (preStage) preStage.style.opacity = REDUCED ? '' : '0'
+      turn('coherence')
+      stage.settle = 0
+      stage.agitation = 0
+
+      if (pre && REDUCED && heroTop > c && vw >= 760) {
+        // Reduced motion: the prelude is in normal flow, each line with its
+        // scene beside it. Narrow screens have no room beside the lines, so
+        // there the field waits at the hero's slot below.
+        const still = stillPrelude(frags, vw, vh)
+        stage.from = stage.to = still.scene
+        stage.mix = 0
+        stage.rectA = stage.rectB = still.field
+        invalidate()
+        return
+      }
+
       const rects = sections.map((s) => s.getBoundingClientRect())
       let i = 0
       for (let k = 0; k < rects.length; k++) if (rects[k].top <= c) i = k
@@ -73,69 +173,32 @@ function useDirector(onChange: (active: number, reached: number) => void) {
       from = visible(from)
       to = visible(to)
 
-      if (intro && scrollY > 80) intro = false
-      if (intro) {
-        // Arrive: the hero's portrait gathers out of the fringes once.
-        stage.from = 'wave'
-        stage.to = sections[0].dataset.scene as SceneId
-        stage.rectA = stage.rectB = slotRects[0]
-        stage.mix = introT
-      } else {
-        stage.from = sections[from].dataset.scene as SceneId
-        stage.to = sections[to].dataset.scene as SceneId
-        stage.rectA = slotRects[from]
-        stage.rectB = slotRects[to]
-        stage.mix = REDUCED ? (mix < 0.5 ? 0 : 1) : smooth(mix)
-      }
-
-      let active = -1
-      let reached = -1
-      heads.forEach((h, k) => {
-        const r = h.getBoundingClientRect()
-        if (r.top < c) reached = k
-        if (r.top < c && r.bottom > c) active = k
-      })
-      if (active !== last.active || reached !== last.reached) {
-        last = { active, reached }
-        cb.current(active, reached)
-      }
+      stage.from = sections[from].dataset.scene as SceneId
+      stage.to = sections[to].dataset.scene as SceneId
+      stage.rectA = slotRects[from]
+      stage.rectB = slotRects[to]
+      stage.mix = REDUCED ? (mix < 0.5 ? 0 : 1) : smooth(mix)
       invalidate()
     }
 
     const queue = () => {
       if (!raf) raf = requestAnimationFrame(update)
     }
+    const onResize = () => {
+      measure()
+      queue()
+    }
     addEventListener('scroll', queue, { passive: true })
-    addEventListener('resize', queue)
+    addEventListener('resize', onResize)
     const ro = new ResizeObserver(queue)
     ro.observe(document.body)
     update()
 
-    let introRaf = 0
-    if (intro) {
-      whenReady(['wave', 'portrait'], 'ink').then(() => {
-        const t0 = performance.now()
-        const step = () => {
-          introT = smooth((performance.now() - t0) / 3200)
-          if (!intro) return
-          update()
-          if (introT < 1) introRaf = requestAnimationFrame(step)
-          else {
-            intro = false
-            update()
-          }
-        }
-        introRaf = requestAnimationFrame(step)
-      })
-    }
-
     return () => {
       removeEventListener('scroll', queue)
-      removeEventListener('resize', queue)
+      removeEventListener('resize', onResize)
       ro.disconnect()
       cancelAnimationFrame(raf)
-      cancelAnimationFrame(introRaf)
-      intro = false
     }
   }, [])
 }
@@ -183,7 +246,7 @@ function Onward({ links, go }: { links: { id: string; label: string }[]; go: Go 
   return (
     <p className="onward">
       {links.map((w) => (
-        <a key={w.id} href={hrefFor('coherence', 'work', w.id)} onClick={intercept(go, 'coherence', 'work', w.id)}>
+        <a key={w.id} href={hrefFor('work', w.id)} onClick={intercept(go, 'work', w.id)}>
           {w.label}
         </a>
       ))}
@@ -248,9 +311,14 @@ export function Story({ go }: { go: Go }) {
     <>
       <Register active={state.active} reached={state.reached} />
 
-      <section className="hero" data-scene="portrait">
+      <Prelude />
+      {!REDUCED && <div className="cohere-seam" aria-hidden="true" />}
+
+      <section className="hero" id="story" data-scene="portrait" aria-labelledby="story-t">
         <div className="hero-title">
-          <h1>{site.title}</h1>
+          <h2 className="hero-display" id="story-t">
+            {site.title}
+          </h2>
           <p className="byline">
             {site.name}
             <span aria-hidden="true"> / </span>
@@ -263,7 +331,7 @@ export function Story({ go }: { go: Go }) {
           <p className="lede">{hero.lede}</p>
           <p className="lede">{hero.invite}</p>
           <p className="hero-links">
-            <a href={hrefFor('coherence', 'work')} onClick={intercept(go, 'coherence', 'work')}>
+            <a href={hrefFor('work')} onClick={intercept(go, 'work')}>
               Skip to the work
             </a>
             <a href={site.cv} target="_blank" rel="noopener">
@@ -274,30 +342,27 @@ export function Story({ go }: { go: Go }) {
       </section>
 
       {chapters.map((ch, k) => (
-        <Fragment key={ch.id}>
-          {k === last && (
-            <section className="interlude" id={interlude.id} data-scene={interlude.scene}>
-              <header className="chapter-head">
-                <p className="period">{interlude.period}</p>
-                <h2>{interlude.title}</h2>
-              </header>
-              <Slot />
-              <div className="prose">
-                {interlude.body.map((p) => (
-                  <p key={p.slice(0, 32)}>{p}</p>
-                ))}
-                <StoryFigure f={interlude.figure} />
-                <p className="onward">
-                  <a href={interlude.cta.href} target="_blank" rel="noopener">
-                    {interlude.cta.label}
-                  </a>
-                </p>
-              </div>
-            </section>
-          )}
-          <ChapterSection ch={ch} n={k + 1} go={go} end={k === last} />
-        </Fragment>
+        <ChapterSection key={ch.id} ch={ch} n={k + 1} go={go} end={k === last} />
       ))}
+
+      <section className="interlude" id={interlude.id} data-scene={interlude.scene}>
+        <header className="chapter-head">
+          <p className="period">{interlude.period}</p>
+          <h2>{interlude.title}</h2>
+        </header>
+        <Slot />
+        <div className="prose">
+          {interlude.body.map((p) => (
+            <p key={p.slice(0, 32)}>{p}</p>
+          ))}
+          <StoryFigure f={interlude.figure} />
+          <p className="onward">
+            <a href={interlude.cta.href} target="_blank" rel="noopener">
+              {interlude.cta.label}
+            </a>
+          </p>
+        </div>
+      </section>
 
       <section className="closing" data-scene="portrait">
         <div className="prose">
@@ -323,11 +388,11 @@ export function Story({ go }: { go: Go }) {
             </li>
           </ul>
           <p className="onward">
-            <a href={hrefFor('coherence', 'work')} onClick={intercept(go, 'coherence', 'work')}>
+            <a href={hrefFor('work')} onClick={intercept(go, 'work')}>
               The work, without the story
             </a>
-            <a href={hrefFor('decoherence')} onClick={intercept(go, 'decoherence')}>
-              The same person, out of order
+            <a href={hrefFor('story')} onClick={intercept(go, 'story')}>
+              Back to the top
             </a>
           </p>
         </div>

@@ -43,7 +43,10 @@
 html {
   background: var(--ground);
   color: var(--ink);
-  transition: background-color 0.7s ease;
+  /* the story turns the ground as it scrolls out of the prelude */
+  transition:
+    background-color 0.7s ease,
+    color 0.7s ease;
   -webkit-text-size-adjust: 100%;
   scroll-padding-top: calc(var(--mast) + 1.5rem);
 }
@@ -176,7 +179,7 @@ main {
   padding: 0 var(--gutter);
   font: 400 0.8rem/1 var(--mono);
   letter-spacing: 0.01em;
-  background: var(--ground);
+  background-color: var(--ground);
   transition: background-color 0.7s ease;
 }
 
@@ -188,6 +191,32 @@ main {
   height: 1.5rem;
   background: linear-gradient(var(--ground), transparent);
   pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+/* on the dark ground the bar is a gradient that the field shows through; it
+   lives on its own layer so it can fade while the ground turns */
+.mast::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(color-mix(in srgb, var(--ground) 80%, transparent), transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.7s ease;
+}
+
+:root[data-mode='decoherence'] .mast {
+  background-color: transparent;
+}
+
+:root[data-mode='decoherence'] .mast::before {
+  opacity: 1;
+}
+
+:root[data-mode='decoherence'] .mast::after {
+  opacity: 0;
 }
 
 .mast a {
@@ -213,8 +242,18 @@ main {
   color: var(--accent);
 }
 
-.views,
-.modes {
+/* both marks are in the bar; the ground picks one */
+.wordmark .mark-psi,
+:root[data-mode='decoherence'] .wordmark .mark-exists {
+  display: none;
+}
+
+:root[data-mode='decoherence'] .wordmark .mark-psi {
+  display: block;
+  color: var(--cool);
+}
+
+.views {
   display: flex;
   gap: 1.1rem;
 }
@@ -237,11 +276,6 @@ main {
   background: var(--accent);
 }
 
-.views {
-  padding-right: clamp(1rem, 3vw, 2.5rem);
-  border-right: 1px solid var(--rule);
-}
-
 /* ---- the register: chapter ordinals, also the chapter nav --------------- */
 
 .register {
@@ -251,6 +285,20 @@ main {
   top: 50%;
   transform: translateY(-50%);
   font: 400 0.82rem/1 var(--mono);
+  transition:
+    opacity 0.6s ease,
+    visibility 0s;
+}
+
+/* the chapters aren't on the dark ground yet; hidden, the links also leave
+   the tab order */
+:root[data-mode='decoherence'] .register {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.4s ease,
+    visibility 0s linear 0.4s;
 }
 
 .register ol {
@@ -349,7 +397,7 @@ main {
   padding-bottom: 8svh;
 }
 
-.hero h1 {
+.hero-display {
   font: 200 clamp(3.1rem, 8.4vw, 7.6rem) / 0.94 var(--serif);
   letter-spacing: -0.025em;
   text-wrap: balance;
@@ -708,26 +756,14 @@ main {
   color: var(--ink-2);
 }
 
-/* ---- second mode: fragments in depth ------------------------------------ */
+/* ---- the prelude: the story's opening, in depth, on the dark ground ---- */
 
-:root[data-mode='decoherence'] .mast {
-  background: linear-gradient(color-mix(in srgb, var(--ground) 80%, transparent), transparent);
-}
-
-:root[data-mode='decoherence'] .mast::after {
-  display: none;
-}
-
-:root[data-mode='decoherence'] .wordmark svg {
-  color: var(--cool);
-}
-
-.deco {
+.prelude {
   position: relative;
-  height: calc((var(--count) - 1) * 96svh + 100svh);
+  height: calc((var(--count) - 1) * 74svh + 100svh);
 }
 
-.deco-stage {
+.prelude-stage {
   position: sticky;
   top: 0;
   height: 100svh;
@@ -746,10 +782,10 @@ main {
 }
 
 .frag-text,
-.frag h1 {
+.prelude-title {
   font: 300 clamp(1.7rem, 3.3vw, 2.8rem) / 1.2 var(--serif);
   letter-spacing: -0.01em;
-  /* two ghosts that close into one line of text as the fragment comes into focus */
+  /* two ghosts that close into one line of text as the line comes into focus */
   text-shadow:
     calc(var(--ghost) * -1) 0 0 rgb(255 80 52 / 0.6),
     var(--ghost) 0 0 rgb(64 214 232 / 0.6),
@@ -758,61 +794,29 @@ main {
 }
 
 .frag.shout .frag-text,
-.frag h1 {
+.prelude-title {
   font-weight: 200;
   font-size: clamp(2.9rem, 7.4vw, 6.4rem);
   line-height: 0.98;
   letter-spacing: -0.03em;
 }
 
-.frag.aside .frag-text {
-  font: 400 clamp(1.05rem, 1.7vw, 1.35rem) / 1.6 var(--mono);
-  letter-spacing: 0;
-}
-
-.frag.code .frag-text,
-.code-line {
+.frag.code .frag-text {
   /* never wraps, so the size is also capped by the width of the longest line */
-  font: 300 min(clamp(2rem, 5.6vw, 4.4rem), 7.4vw) / 1.1 var(--mono) !important;
-  letter-spacing: 0 !important;
+  font: 300 min(clamp(2rem, 5.6vw, 4.4rem), 7.4vw) / 1.1 var(--mono);
+  letter-spacing: 0;
   color: var(--accent);
   white-space: nowrap;
 }
 
-.frag-note {
-  margin-top: 1.1rem;
-  max-width: 27rem;
-  color: var(--ink-2);
-  font-size: 1.05rem;
-  line-height: 1.55;
-  text-shadow:
-    0 0 1.2rem var(--ground),
-    0 0 0.4rem var(--ground);
-}
-
-.frag-from,
-.cohere {
-  display: inline-block;
-  margin-top: 1.3rem;
+.prelude-skip {
+  margin-top: 2.25rem;
   font: 400 0.8rem/1 var(--mono);
-  color: var(--cool);
+  color: var(--ink-2);
 }
 
-.frag-from::after,
-.cohere::after {
-  content: ' \2192';
-}
-
-.cohere {
-  padding: 0.85rem 1.3rem;
-  border: 1px solid var(--cool);
-  text-decoration: none;
-  font-size: 0.9rem;
-}
-
-.cohere:hover {
-  background: var(--cool);
-  color: var(--ground);
+.prelude-skip a::after {
+  content: ' \2193';
 }
 
 .deco-fallback {
@@ -828,25 +832,33 @@ main {
   display: block;
 }
 
-/* Reduced motion: no pinned stage, the fragments simply follow one another. */
-.deco.static {
+/* An empty band between the prelude and the story. Scrolling across it
+   settles the field, turns the ground, and brings the hero up under the
+   portrait (see Story.tsx). */
+.cohere-seam {
+  height: 100svh;
+}
+
+/* Reduced motion: no pinned stage, the lines simply follow one another on
+   paper above the story. */
+.prelude.static {
   height: auto;
 }
 
-.deco.static .deco-stage {
+.prelude.static .prelude-stage {
   position: static;
   height: auto;
   overflow: visible;
-  padding: calc(var(--mast) + 12svh) var(--gutter) 20svh;
+  padding: calc(var(--mast) + 12svh) var(--gutter) 8svh calc(var(--gutter) + var(--rail));
 }
 
-.deco.static .frag {
+.prelude.static .frag {
   position: static;
   transform: none;
   margin: 0 0 22svh;
 }
 
-.deco.static .frag:nth-child(3n) {
+.prelude.static .frag:nth-child(3n) {
   margin-left: clamp(0rem, 8vw, 9rem);
 }
 
@@ -938,13 +950,13 @@ main {
     display: none;
   }
 
-  /* two rows up top: title and modes, then the view switch beside the register */
+  /* two rows up top: the title, then the view switch beside the register */
   .mast {
     height: auto;
     flex-wrap: wrap;
     row-gap: 0;
     padding-block: 0.35rem 0.5rem;
-    background: color-mix(in srgb, var(--ground) 92%, transparent);
+    background-color: color-mix(in srgb, var(--ground) 92%, transparent);
     backdrop-filter: blur(8px);
     font-size: 0.74rem;
   }
@@ -953,15 +965,8 @@ main {
     margin-right: auto;
   }
 
-  .modes {
-    gap: 0.85rem;
-  }
-
   .views {
-    order: 3;
     flex-basis: 100%;
-    border: 0;
-    padding: 0;
   }
 
   .register {
@@ -1006,8 +1011,7 @@ main {
     margin-left: 0;
   }
 
-  .frag.code .frag-text,
-  .code-line {
+  .frag.code .frag-text {
     white-space: normal;
   }
 }

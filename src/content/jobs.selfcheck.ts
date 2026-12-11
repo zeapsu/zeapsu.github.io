@@ -7,7 +7,7 @@ import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { site, modes, closing } from './site.ts'
 import { hero, chapters, interlude } from './story.ts'
-import { intro as fragIntro, fragments, outro } from './fragments.ts'
+import { fragments } from './fragments.ts'
 import * as work from './work.ts'
 
 const root = fileURLToPath(new URL('../../', import.meta.url))
@@ -15,9 +15,9 @@ const read = (rel: string) => readFileSync(root + rel, 'utf8')
 const html = read('index.html')
 const css = read('src/index.css')
 
-// Every string a visitor can read, per view.
+// Every string a visitor can read, per view. The prelude opens the story.
 const storyText = JSON.stringify([hero, chapters, interlude, closing])
-const fragText = JSON.stringify([fragIntro, fragments, outro])
+const fragText = JSON.stringify(fragments)
 const workText = JSON.stringify(work)
 const allText = [storyText, fragText, workText, JSON.stringify(site)].join('\n')
 
@@ -34,7 +34,8 @@ for (const c of chapters) {
 }
 
 // 2. Voice. No em dashes or horizontal bars anywhere a visitor could see
-// them, which in practice means every source file and the page shell.
+// them, which in practice means every source file, the page shell, the
+// scripts that draw the social card and density maps, and the docs.
 const walk = (dir: string): string[] =>
   readdirSync(root + dir).flatMap((name) => {
     const rel = `${dir}/${name}`
@@ -43,7 +44,7 @@ const walk = (dir: string): string[] =>
 // Built from code points so this file passes its own check.
 const DASH = new RegExp(`[${String.fromCharCode(0x2014, 0x2015)}]`)
 const sources = [...walk('src').filter((f) => /\.(ts|tsx|css)$/.test(f)), 'index.html']
-for (const f of sources) {
+for (const f of [...sources, ...walk('scripts').filter((f) => /\.(py|html)$/.test(f)), 'DESIGN.md', 'AGENTS.md']) {
   assert.ok(!DASH.test(read(f)), `${f} contains an em dash`)
 }
 for (const [label, re] of [
@@ -89,11 +90,21 @@ const workLinks = [
 for (const [from, id] of workLinks) assert.ok(workIds.has(id), `${from} links to a missing work anchor ${id}`)
 for (const c of chapters) for (const w of c.work ?? []) assert.ok(w.label.trim(), `${c.id} work link has a label`)
 const storyIds = new Set([...chapters.map((c) => c.id), interlude.id])
-assert.strictEqual(new Set(fragments.map((f) => f.id)).size, fragments.length, 'fragment ids are unique')
+// The prelude is six bare lines, each from a chapter the story then tells.
+assert.deepStrictEqual(
+  fragments.map((f) => f.id),
+  ['makulit', 'vault', 'fork', 'procrastination', 'tagalog', 'reborn'],
+  'six prelude lines in order',
+)
 for (const f of fragments) {
-  if (f.from) assert.ok(storyIds.has(f.from), `fragment ${f.id} links to a missing chapter ${f.from}`)
+  assert.ok(storyIds.has(f.from), `fragment ${f.id} comes from a missing chapter ${f.from}`)
+  assert.deepStrictEqual(Object.keys(f).sort(), ['at', 'from', 'id', 'scene', 'text', 'tone'], `fragment ${f.id} carries only its line`)
   assert.ok(Math.abs(f.at[0]) <= 0.25 && Math.abs(f.at[1]) <= 0.2, `fragment ${f.id} sits on screen`)
 }
+// One h1 in the story view: the prelude's title.
+const storyView = read('src/ui/Story.tsx') + read('src/ui/Prelude.tsx')
+assert.strictEqual(storyView.split('<h1').length - 1, 1, 'the story view has one h1')
+assert.ok(read('src/ui/Story.tsx').includes('id="story"'), 'the hero is the #story anchor')
 
 // 6. Every scene has a field layer, and every media key has an asset.
 // scenes.ts and media.ts import images, so they are read as text here.
@@ -122,6 +133,11 @@ for (const [id, mode] of Object.entries(modes)) {
   assert.ok(html.includes(mode.ground), `index.html carries the ${id} ground`)
 }
 assert.match(html, new RegExp(`<meta name="theme-color" content="${modes.coherence.ground}"`))
+// A fresh visit opens on the dark prelude; links into the work view, the
+// plain view, the story, and reduced motion open on paper.
+for (const needle of ["dataset.mode = 'decoherence'", "get('view') === 'work'", "has('plain')", 'story|ch-', 'prefers-reduced-motion: reduce']) {
+  assert.ok(html.includes(needle), `pre-paint script handles ${needle}`)
+}
 
 // 8. The page shell matches the data, and everything it points at exists.
 const title = `${site.title} · ${site.name}`
@@ -143,4 +159,4 @@ for (const h of hrefs) {
   assert.ok(!/reachy|logs/i.test(h), `${h} looks like a private repository`)
 }
 
-console.log(`selfcheck passed: ${chapters.length} chapters, ${fragments.length} fragments, ${work.entries.length} work entries`)
+console.log(`selfcheck passed: ${fragments.length} prelude lines, ${chapters.length} chapters, ${work.entries.length} work entries`)

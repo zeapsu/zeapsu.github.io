@@ -6,16 +6,20 @@ Visual, optical, and interaction specification for **Proof of Existence** (`zeap
 
 ## 1. Visual Thesis and Two-Ground Duality
 
-The site pairs an editorial print monograph with a single live WebGL2 optical apparatus. It has three surfaces (`Story` / `Coherence`, `Work`, and `Decoherence`) plus a stripped document mode (`?plain=1`).
+The site pairs an editorial print monograph with a single live WebGL2 optical apparatus. It has two views (`Story` and `Work`, switched in the masthead) plus a stripped document mode (`?plain=1`). The Story view is one continuous scroll in three acts:
 
-Rather than a conventional light/dark theme toggle that inverts UI chrome, each mode owns one dedicated page ground, one rendering pipeline, and one pacing:
+1. **Prelude** (dark): the title and six bare lines from the story, depth-scrolled on a pinned stage.
+2. **Seam** (`.cohere-seam`): an empty band where the field settles, the ground turns from dark to paper, and the portrait lands in the hero's slot.
+3. **Story** (paper): the hero (`#story`), seven chapters, the interlude, and the closing.
 
-- **Coherence** (`data-mode="coherence"`, default): warm archival paper (`#ece7dc`), dark charcoal ink (`#17140f`), and vermilion accent (`#b8321a`). Calm, book-like, wide margins, ink-stippled point field directly over paper. Holds both `Story` and `Work`.
-- **Decoherence** (`data-mode="decoherence"`): abyssal near-black (`#060609`), warm cream light (`#f1ebdf`), hot red-orange (`#ff5a3c`), and cyan (`#46d8e8`). Pinned full-viewport stage, depth-scrolled fragments, phosphor trail accumulation, interference fringes, and chromatic split.
+Rather than a conventional light/dark theme toggle that inverts UI chrome, each ground owns one rendering pipeline and one pacing, and the story scroll moves between them:
+
+- **Coherence** (`data-mode="coherence"`): warm archival paper (`#ece7dc`), dark charcoal ink (`#17140f`), and vermilion accent (`#b8321a`). Calm, book-like, wide margins, ink-stippled point field directly over paper. Holds the story from the seam on, and all of `Work` and `?plain=1`.
+- **Decoherence** (`data-mode="decoherence"`): abyssal near-black (`#060609`), warm cream light (`#f1ebdf`), hot red-orange (`#ff5a3c`), and cyan (`#46d8e8`). Pinned full-viewport stage, depth-scrolled lines, phosphor trail accumulation, interference fringes, and chromatic split. Holds the prelude only.
 
 ### Non-Negotiable Craft Rules
 
-- **Editorial restraint:** no card containers, no drop shadows, no pill/chip tags, no glowing buttons, no gradient hero backdrops, no eyebrow label spam, no decorative borders where whitespace and typography do the work. (`.cohere` in Decoherence is the single bordered control on the entire site.)
+- **Editorial restraint:** no card containers, no drop shadows, no pill/chip tags, no glowing buttons, no gradient hero backdrops, no eyebrow label spam, no decorative borders where whitespace and typography do the work. The site has no bordered controls.
 - **Honest visuals:** real photographs, real screenshots, and real plots only. Drawn point-field scenes are schematic illustrations or literal marks; never fake charts, fake axes, or decorative telemetry.
 - **Token-first color discipline:** theme colors live in `:root[data-mode]` CSS custom properties (`src/index.css`) and are read dynamically by the WebGL canvas (`--field`, `--accent`, `--ground`). Do not introduce new hardcoded palette values; known pre-existing literal exceptions in the codebase are itemized in Section 2.
 - **No em dashes:** zero `U+2014` or `U+2015` characters anywhere in site copy or source files (`src/content/jobs.selfcheck.ts` enforces this across `src/**/*.{ts,tsx,css}` and `index.html`; documentation follows the same house rule).
@@ -34,16 +38,16 @@ Defined in `src/index.css`. Ground values must remain identical across three pla
 | `--ink-3` | `#7a7163` | `#807b73` | Muted markers (unreached rail indicators, secondary delimiters) |
 | `--rule` | `#d2cab9` | `#2a2931` | Hairline dividers, image frames, mast nav separator |
 | `--accent` | `#b8321a` | `#ff5a3c` | Editorial highlight: ordinals, hover state, focus rings, SVG proof/mark strokes, accent field points, code figures, Work list squares |
-| `--cool` | *(unused)* | `#46d8e8` | Decoherence secondary channel: wordmark `Psi` icon, `.frag-from` back-links, `.cohere` CTA border/hover fill |
+| `--cool` | *(unused)* | `#46d8e8` | Decoherence secondary channel: the wordmark `Psi` mark |
 | `--field` | `#1c1813` | `#f3ede0` | Base point color read by WebGL2 field |
 
 ### Known Hardcoded Color Exceptions
 
 These literals exist in the current implementation and diverge slightly from the CSS tokens above (keep aware of them if tightening token parity later):
 
-- **Decoherence text-shadow ghosts (`src/index.css:754-755`):** `rgb(255 80 52 / 0.6)` (left) and `rgb(64 214 232 / 0.6)` (right), close to but distinct from `--accent` (`255 90 60`) and `--cool` (`70 216 232`).
-- **Interference shader tint (`src/field/Field.ts:149`):** `warm = vec3(1.0, 0.27, 0.2)` and `cool = vec3(0.16, 0.76, 0.86)` are literals inside `COMPOSITE_FS`.
-- **Framed figure backing (`src/index.css:429`):** `.figure.framed img { background: #fff; }` so transparent plots stay legible.
+- **Decoherence text-shadow ghosts (`.frag-text` in `src/index.css`):** `rgb(255 80 52 / 0.6)` (left) and `rgb(64 214 232 / 0.6)` (right), close to but distinct from `--accent` (`255 90 60`) and `--cool` (`70 216 232`).
+- **Interference shader tint (`COMPOSITE_FS` in `src/field/Field.ts`):** `warm = vec3(1.0, 0.27, 0.2)` and `cool = vec3(0.16, 0.76, 0.86)` are literals inside `COMPOSITE_FS`.
+- **Framed figure backing (`src/index.css`):** `.figure.framed img { background: #fff; }` so transparent plots stay legible.
 - **Favicon accent dot (`public/favicon.svg:4`):** `#c2371c` (slightly brighter than `--accent` `#b8321a`).
 - **Social card cyan (`scripts/og.html:182`):** `#3fd6e6` (slightly shifted from `--cool` `#46d8e8`).
 
@@ -53,7 +57,7 @@ These literals exist in the current implementation and diverge slightly from the
 - **Mast links (`.mast a`):** `text-decoration: none`, `color: var(--ink-2)`, `padding: 0.6rem 0`; hover switches to `var(--ink)` (not `var(--accent)`).
 - **Focus (`:focus-visible`):** `2px solid var(--accent)`, `outline-offset: 3px`, `border-radius: 2px`.
 - **Selection (`::selection`):** `background: var(--accent)`, `color: var(--ground)`.
-- **Mode transition:** `html` and `.mast` transition `background-color 0.7s ease`; `<main key={mode-view}>` remounts on every switch and fades in with `@keyframes arrive` (`0.7s ease` from `opacity: 0`).
+- **Ground transition:** the story scroll flips `data-mode` at the seam; `html` transitions `background-color` and `color` over `0.7s ease`, `.mast` transitions `background-color` and fades its dark gradient layer (`.mast::before`) and its paper fade (`.mast::after`) by opacity over the same `0.7s`. `<main key={view}>` remounts only on a Story/Work switch and fades in with `@keyframes arrive` (`0.7s ease` from `opacity: 0`).
 
 ---
 
@@ -77,7 +81,7 @@ All fonts are self-hosted via `@fontsource` in `src/main.tsx` (zero external fon
 |---|---|---|
 | Body (Story default) | `400 1.125rem / 1.65 var(--serif)` | `text-rendering: optimizeLegibility`, `-webkit-font-smoothing: antialiased` |
 | Prose measure (`.prose`) | `max-width: var(--measure)` (`34rem`) | Paragraph rhythm `p + p { margin-top: 1.15em }` |
-| Hero H1 (`.hero h1`) | `200 clamp(3.1rem, 8.4vw, 7.6rem) / 0.94 var(--serif)` | `-0.025em`, `text-wrap: balance` |
+| Hero display (`.hero-display`, an `h2`) | `200 clamp(3.1rem, 8.4vw, 7.6rem) / 0.94 var(--serif)` | `-0.025em`, `text-wrap: balance` |
 | Hero byline (`.byline`) | `400 0.88rem / 1.4 var(--mono)` | `var(--ink-2)`, `margin-top: 1.4rem` |
 | Hero lede (`.lede`) | `1.2rem / 1.58 var(--serif)` | Container `max-width: 31rem`, `lede + lede { margin-top: 1em }` |
 | Hero links (`.hero-links`) | `400 0.82rem / 1 var(--mono)` | `var(--ink-2)`, `margin-top: 2rem`, flex `gap: 1.5rem` |
@@ -91,12 +95,10 @@ All fonts are self-hosted via `@fontsource` in `src/main.tsx` (zero external fon
 | Contact list (`.contact`) | `400 0.85rem / 1.5 var(--mono)` | `margin-top: 1.75rem`, flex-wrap `gap: 0.5rem 1.5rem` (in `.work-side`: column, `0.8rem`, `gap: 0.35rem`) |
 | Masthead (`.mast`) | `400 0.8rem / 1 var(--mono)` | `0.01em` (`0.74rem` on `<= 959px`) |
 | Work body (`.work`) | `400 1rem / 1.6 var(--sans)` | Sidebar H1 `300 2.4rem / 1.05 var(--serif)`, section H2 `400 0.8rem / 1 var(--mono)`, entry H3 `400 1.6rem / 1.2 var(--serif)`, `.rows dt strong` `400 1.2rem / 1.3 var(--serif)` |
-| Decoherence `say` (default) | `300 clamp(1.7rem, 3.3vw, 2.8rem) / 1.2 var(--serif)` | `-0.01em`, chromatic ghost `text-shadow` |
-| Decoherence `shout` / H1 | `200 clamp(2.9rem, 7.4vw, 6.4rem) / 0.98 var(--serif)` | `-0.03em` |
-| Decoherence `aside` | `400 clamp(1.05rem, 1.7vw, 1.35rem) / 1.6 var(--mono)` | `0` |
-| Decoherence `code` | `300 min(clamp(2rem, 5.6vw, 4.4rem), 7.4vw) / 1.1 var(--mono)` | `var(--accent)`, `white-space: nowrap` on desktop |
-| Decoherence note (`.frag-note`) | `1.05rem / 1.55 var(--serif)` | `var(--ink-2)`, `max-width: 27rem`, dark halo `text-shadow` for legibility over particles |
-| Decoherence links (`.frag-from`, `.cohere`) | `.frag-from`: `400 0.8rem / 1 var(--mono)`; `.cohere`: `0.9rem` | `var(--cool)`, `margin-top: 1.3rem`, `::after` adds ` \2192`; `.cohere` has `padding: 0.85rem 1.3rem`, `1px solid var(--cool)`, no underline, hover fills `var(--cool)` with `var(--ground)` text |
+| Prelude `say` (default) | `300 clamp(1.7rem, 3.3vw, 2.8rem) / 1.2 var(--serif)` | `-0.01em`, chromatic ghost `text-shadow` |
+| Prelude `shout` / title (`.prelude-title`, the page's one `h1`) | `200 clamp(2.9rem, 7.4vw, 6.4rem) / 0.98 var(--serif)` | `-0.03em` |
+| Prelude `code` | `300 min(clamp(2rem, 5.6vw, 4.4rem), 7.4vw) / 1.1 var(--mono)` | `var(--accent)`, `white-space: nowrap` on desktop |
+| Prelude skip link (`.prelude-skip`) | `400 0.8rem / 1 var(--mono)` | `var(--ink-2)`, `margin-top: 2.25rem`, `a::after` adds ` \2193` |
 | Plain view (`.plain`) | H1 `300 2.6rem / 1.1`, H2 `400 1.7rem / 1.2`, H3 `400 1.25rem / 1.3` (`--serif`) | `max-width: 44rem`, `padding: 3rem 1.25rem 6rem`; H2 has `border-top: 1px solid var(--ink)`; `.entry`, `.rows`, `.honors`, `.tools` switch to `var(--sans)` |
 
 ---
@@ -115,15 +117,16 @@ Global layout tokens and root rules in `src/index.css`:
 ### Masthead (`.mast`)
 
 - Fixed top bar (`z-index: 20`, height `3.5rem`), flex row with `gap: clamp(1rem, 3vw, 2.5rem)`, horizontal padding `var(--gutter)`.
-- Left-aligned `.wordmark` (`margin-right: auto`): custom SVG symbol (`1.15em`) + site title (`color: var(--ink) !important`).
-  - Coherence: `Exists` mark (`∃`) colored `var(--accent)`.
-  - Decoherence: `Psi` mark (`Ψ`) colored `var(--cool)`.
-- Right-aligned navigation: `.views` (`Story`, `Work`, shown in Coherence only, separated on the right by `1px solid var(--rule)`) and `.modes` (`Coherence`, `Decoherence`).
+- Left-aligned `.wordmark` (`margin-right: auto`, links to the top of the story): custom SVG symbol (`1.15em`) + site title (`color: var(--ink) !important`). Both marks are always in the DOM and CSS shows one per ground, so the mark turns with the page and the scroll never re-renders React:
+  - Coherence: `Exists` mark (`∃`, `.mark-exists`) colored `var(--accent)`.
+  - Decoherence: `Psi` mark (`Ψ`, `.mark-psi`) colored `var(--cool)`.
+- Right-aligned navigation: `.views` (`Story`, `Work`) only. There is no mode switch; the story scroll owns the ground.
 - Active link gets `color: var(--ink)` and a `1px` `::after` bar in `var(--accent)` at `bottom: 0.25rem`.
-- Coherence mast has a `1.5rem` vertical `::after` fade (`linear-gradient(var(--ground), transparent)`) so scrolled text dissolves gently beneath the bar. Decoherence mast uses a translucent gradient (`linear-gradient(color-mix(in srgb, var(--ground) 80%, transparent), transparent)`) with `.mast::after { display: none }`.
+- Coherence mast is solid `var(--ground)` with a `1.5rem` vertical `::after` fade (`linear-gradient(var(--ground), transparent)`) so scrolled text dissolves gently beneath the bar. Decoherence mast is transparent with a translucent gradient layer on `.mast::before` (`linear-gradient(color-mix(in srgb, var(--ground) 80%, transparent), transparent)`) and the `::after` fade at `opacity: 0`.
 
 ### Left Rail (`.register`, `aria-label="Chapters"`)
 
+- Hidden on the dark ground (`opacity: 0; visibility: hidden; pointer-events: none`, so its links also leave the tab order) and fades in (`0.6s`) once the story turns to paper.
 - Fixed vertical rail (`z-index: 21`, `left: clamp(0.5rem, 1.6vw, 1.5rem)`, `top: 50%; transform: translateY(-50%)`, `font: 400 0.82rem / 1 var(--mono)`), inside `--rail: 2.75rem`.
 - Displays `1.9rem` circular links (`gap: 0.1rem`) holding the ordinals `01`..`07`. Ordinals rest in `var(--ink-3)` and switch to `var(--ink)` via `[data-on]` once that chapter has been scrolled into (the last chapter reached stays lit through the interlude and closing); the chapter under the reading line gets `box-shadow: inset 0 0 0 1px var(--accent)` and `color: var(--accent)` on `[aria-current="step"]`.
 - At `<= 959px`, relocates into the top bar at `right: var(--gutter); top: 2.35rem` as a horizontal row of `1.75rem x 2.1rem` (`border-radius: 2px`) cells, wide enough for two-digit ordinals.
@@ -143,7 +146,7 @@ Every story section (`.hero`, `.chapter`, `.interlude`, `.closing`) shares one t
   - Layout stays 100% in CSS: the scroll director reads each `.slot.getBoundingClientRect()` to place the WebGL scene (`x`, `y`, half-extent `s = min(w, h) / 2`).
 - **DOM order controls mobile flow:** `.slot` sits between `.hero-title` and `.hero-text` in `.hero`, between `.chapter-head` and `.prose` in `.chapter` and `.interlude`, and *after* `.prose` in `.closing`.
 - **Chapter anatomy:** `.period` (accent ordinal `01`..`07` + period label), `h2` title, `.slot`, then `.prose` (`margin-top: 2.25rem`) with body, figures, and an `.onward` row holding one or more Work links. The `garden` interlude (period label `Between chapters`) sits between `ch-6` and `ch-7`, and `ch-7`'s `.prose` ends in the `.tombstone` square.
-- **Scene bookends:** `portrait` opens Story at `.hero` (gathering out of `wave`) and returns at `.closing`. Chapter scenes in order: `ripple`, `vault`, `drift`, `fork`, `table`, `robot`, then `garden`, then `loop`.
+- **Scene bookends:** `portrait` opens Story at `.hero` (gathering out of the prelude's last scene, `loop`, across the seam) and returns at `.closing`. Chapter scenes in order: `ripple`, `vault`, `drift`, `fork`, `table`, `robot`, then `garden`, then `loop`.
 - **Figures (`.figure`):** `margin-top: 2.25rem` in Story (`1.5rem` inside Work's `.entry-media`). `.figure.framed img` uses `width: 100%`, `1px solid var(--rule)`, `border-radius: 3px`, `background: #fff`. Pixel-art media gets `.pixel { image-rendering: pixelated; }`.
 
 ### Work Layout (`src/ui/Work.tsx`)
@@ -153,11 +156,13 @@ Every story section (`.hero`, `.chapter`, `.interlude`, `.closing`) shares one t
 - **Sticky sidebar (`.work-side`):** `top: calc(var(--mast) + 2rem)`, real `4:5` portrait (`width: 9rem`, `object-position: 50% 22%`, `border-radius: 3px`), name in Spectral, summary, vertical mono contact/resume list, and link back to Story.
 - **Main column (`.work-main`):** `4.5rem` between sections; section headers (`0.8rem` mono) sit over `1px solid var(--ink)`. Entries carry `scroll-margin-top: calc(var(--mast) + 1rem)`, `1px solid var(--rule)` dividers, `max-width: 40rem` prose/facts, `0.38rem` square `var(--accent)` bullet markers, optional 2-column `.entry-media.n2` image grids, `<dl class="rows">` for experience/education (right-aligned mono dates), `.honors` list, and `11rem` two-column `.tools` grid.
 
-### Decoherence Layout (`src/ui/Decoherence.tsx`)
+### Prelude Layout (`src/ui/Prelude.tsx`, placement in `src/ui/prelude-place.ts`)
 
-- Outer runway `.deco`: `height: calc((var(--count) - 1) * 96svh + 100svh)`.
-- Pinned viewport `.deco-stage`: `position: sticky; top: 0; height: 100svh; overflow: clip`.
-- Fragments (`.frag`): `position: absolute; left: 50%; top: 50%; width: min(33rem, 84vw)`, placed via `at: [ax, ay, rot]` (`|ax| <= 0.25`, `|ay| <= 0.2`, `rot` in degrees; `face` is `avatar`, `portrait`, or `mirror`):
+- Seven items: the opening (`.frag.opening`, scene `avatar`, holding `.deco-fallback`, the `h1` title, the mono byline, and one `Skip to story` link to `#story`) and the six lines in `src/content/fragments.ts` (`makulit`, `vault`, `fork`, `writing`, `tagalog`, `reborn`). No notes, no back-links, no explanatory copy.
+- Outer runway `.prelude`: `height: calc((var(--count) - 1) * 74svh + 100svh)` (`544svh` for seven items, a `74svh` step).
+- Pinned viewport `.prelude-stage`: `position: sticky; top: 0; height: 100svh; overflow: clip`.
+- Seam `.cohere-seam`: an empty `aria-hidden` band, `height: 100svh`, between `.prelude` and `.hero#story` (not rendered under reduced motion).
+- Items (`.frag`): `position: absolute; left: 50%; top: 50%; width: min(33rem, 84vw)`, placed via `at: [ax, ay, rot]` (`|ax| <= 0.25`, `|ay| <= 0.2`, `rot` in degrees; `face` is `avatar`, `portrait`, or `mirror`):
   - **Side-by-side (`vw >= 760` and `|ax| >= 0.06`):** text offset `[side * max(|ax|, 0.18) * vw, ay * vh]`; field at `x = vw * (0.5 - side * 0.25)`, `y = vh * (0.52 - ay * 0.4)`, `s = min(0.19 * vw, 0.33 * vh) * (face ? 1.16 : 1)`, counter-rotation `r = rot * -0.014`.
   - **Stacked (`vw >= 760` and `|ax| < 0.06`):** text offset `[ax * vw, 0.27 * vh]`; field at `x = 0.5 * vw`, `y = 0.35 * vh`, `s = min(0.24 * vw, 0.25 * vh) * (mirror ? 1.5 : face ? 1.15 : 1)`, counter-rotation `r = rot * -0.014`.
   - **Narrow (`vw < 760`):** always stacked; text offset `[ax * vw * 0.12, 0.2 * vh]`; field at `x = 0.5 * vw`, `y = 0.28 * vh`, `s = min(0.42 * vw, 0.19 * vh) * (face ? 1.12 : 1)`, counter-rotation `r = rot * -0.012`.
@@ -170,7 +175,7 @@ Every story section (`.hero`, `.chapter`, `.interlude`, `.closing`) shares one t
 ### Responsive Breakpoints
 
 - **`<= 959px`:** `--rail: 0rem`; Story collapses to 1 column (`padding: 12svh var(--gutter) 10svh`) with static inline `.slot` (`--slot: min(82vw, 44svh)`, `margin-block: 2rem 0.5rem`). Masthead wraps to two rows with `backdrop-filter: blur(8px)`; Coherence mast switches to `color-mix(in srgb, var(--ground) 92%, transparent)`, while Decoherence's higher-specificity `:root[data-mode='decoherence'] .mast` keeps its `80%`-to-transparent gradient with the blur on top. Work collapses to 1 column with static `.work-side`. `.entry-media.n2` and `.tools > div` collapse to 1 column. `.frag.code` allows wrapping.
-- **`< 760px`:** Decoherence forces stacked field-above-text composition.
+- **`< 760px`:** the prelude forces stacked field-above-text composition.
 
 ---
 
@@ -180,9 +185,11 @@ One fixed `<canvas class="field">` (`position: fixed; inset: 0; width: 100vw; he
 
 ### Stage and Layering Contract
 
-- **Decoupled render loop (`src/field/stage.ts`):** each view owns `stage.look` (`'ink'` or `'light'`) and `stage.active` (`false` in `Work` and `Plain`), mutates `from`, `to`, `mix`, `rectA`, `rectB`, and `agitation` inside scroll/resize handlers, and calls `invalidate()`. Under `prefers-reduced-motion: reduce`, `invalidate()` is the sole redraw trigger.
-- **Stacking-context invariant (`src/index.css:143-144`):** `<main>` must **not** create a stacking context (avoid persistent `transform`, `opacity < 1`, `filter`, or `z-index` on `main`), or `.field` (`z-index: -1`) and `.register` (`z-index: 21`) will mis-layer against `.mast` (`z-index: 20`).
-- **Color parsing limit (`src/field/FieldCanvas.tsx:10-16, 68-72`):** `cssColor()` only parses 6-digit `#rrggbb` hex strings (`rgb()`, `oklch()`, or 3-digit hex silently fall back to `[0.5, 0.5, 0.5]` mid-grey) and re-reads CSS tokens only when `documentElement.dataset.mode` changes.
+- **Decoupled render loop (`src/field/stage.ts`):** the Story director owns `stage.look` (`'light'` on the dark ground, `'ink'` on paper) and `Work` parks the field (`stage.active = false`). Views mutate `from`, `to`, `mix`, `rectA`, `rectB`, `agitation`, and `settle` inside scroll/resize handlers and call `invalidate()`. `stage.look` starts from the ground `index.html` painted. Under `prefers-reduced-motion: reduce`, `invalidate()` is the sole redraw trigger.
+- **`settle` (`0..1`):** calms the light look ahead of the turn to ink. It scales the chromatic split (`uSplit * (1 - settle)`), the interference fringes (`uWave * (1 - 0.85 * settle)`), the trail decay (`* (1 - 0.5 * settle)`, so streaks condense into points), and the scroll-speed agitation term.
+- **`data-look`:** `FieldCanvas` mirrors the look on screen onto the root element at every swap, for tests and tools.
+- **Stacking-context invariant (see the comment on `.field` in `src/index.css`):** `<main>` must **not** create a stacking context (avoid persistent `transform`, `opacity < 1`, `filter`, or `z-index` on `main`), or `.field` (`z-index: -1`) and `.register` (`z-index: 21`) will mis-layer against `.mast` (`z-index: 20`).
+- **Color parsing limit (`src/field/FieldCanvas.tsx`):** `cssColor()` only parses 6-digit `#rrggbb` hex strings (`rgb()`, `oklch()`, or 3-digit hex silently fall back to `[0.5, 0.5, 0.5]` mid-grey) and re-reads CSS tokens when `documentElement.dataset.mode` changes, but never during a look dip: the colors stay on the outgoing look until the pipelines swap.
 - **Fixed point grid at mount:** `side` (`256` when `min(innerWidth, innerHeight) >= 700`, else `150`) is chosen once on canvas creation and is not changed on window resize.
 - **Hidden slots (`.closing` on mobile):** at `<= 959px`, `.closing .aside` has `display: none`, so its slot measures `s = 0`. The Story director treats any zero-size slot as borrowing the scene and slot rect of the nearest visible section above it, so the field stays with `ch-7`'s `loop` and scrolls away with it instead of collapsing to `(0, 0)`.
 
@@ -209,7 +216,7 @@ One fixed `<canvas class="field">` (`position: fixed; inset: 0; width: 100vw; he
 1. **Ink look (`Coherence`):**
    - Renders directly to default framebuffer (`clearColor(0,0,0,0)`), premultiplied alpha blend (`ONE, ONE_MINUS_SRC_ALPHA`), `uGain = 0.92`. Paper ground shows through via CSS.
 2. **Light look (`Decoherence`):**
-   - Ping-pong offscreen FBOs (`RGBA16F` if `EXT_color_buffer_float` is supported, else `RGBA8`, `LINEAR` filtering).
+   - Ping-pong offscreen FBOs (`RGBA16F` if `EXT_color_buffer_float` is supported, else `RGBA8`, `LINEAR` filtering), cleared whenever the look comes back from ink so no stale frame ghosts in.
    - **Pass 1 (`FADE_FS`):** samples previous trail slightly magnified around center (`(vUv - 0.5) * 0.9985 + 0.5`), multiplies by `uDecay = still ? 0 : 0.8 + 0.1 * min(1, agitation)`, subtracts `0.002` floor to prevent ghost burn-in.
    - **Pass 2 (`POINT_VS/FS`):** additive blend (`ONE, ONE`) into next FBO with energy-conserving gain `0.5 * (1 - decay)` so resting points hold steady brightness while moving points smear into dimmer streaks.
    - **Pass 3 (`COMPOSITE_FS`):** opaque screen composite combining:
@@ -217,10 +224,11 @@ One fixed `<canvas class="field">` (`position: fixed; inset: 0; width: 100vw; he
      - 4-source animated interference field (`3` drifting sinusoidal emitters + `1` live pointer emitter), wave frequency `0.042`, speed `0.9`, tinted between cool and warm at `uWave = 0.075`, softened toward corners.
      - Chromatic RGB split of the trail buffer: `off = (c * 0.012 + vec2(0.0012, 0.0)) * uSplit` where `uSplit = 0.22 + agitation * 2.0` (sampling `R` at `+off` and `GB` at `-off`).
      - Radial vignette (`1 - 0.38 * smoothstep(0.25, 0.85, length(c))`) and subtle animated grain (`+-0.014`).
+     - Output is premultiplied with alpha `fade`, so during a look dip the canvas turns transparent and the CSS ground sweep shows through.
 
 ### Look Switch Transition
 
-Switching between `ink` and `light` dips `fade` toward `0` (`0.22` lerp), swaps the pipeline and re-reads CSS tokens once `fade < 0.03`, then eases `fade` back to `1` (`0.07` lerp).
+Switching between `ink` and `light` dips `fade` toward `0` (`0.34` lerp per frame), swaps the pipeline and re-reads CSS tokens once `fade < 0.04` (about 8 frames, ~135 ms at 60 fps), then eases `fade` back to `1` (`0.12` lerp). The dip is kept short so a fast scroll across the seam never waits on an empty field. The field fades in from `0` when the canvas mounts.
 
 ---
 
@@ -265,9 +273,14 @@ A raster/photo scene requires four touchpoints beyond a drawn scene:
 
 ## 7. Motion and Scroll Choreography
 
-- **Story arrival:** on fresh top load (`scrollY < 40`, motion allowed), `whenReady(['wave', 'portrait'], 'ink')` waits for GPU upload, then morphs `wave -> portrait` over `3200ms`, canceling immediately if the visitor scrolls past `80px`.
+- **One director (`useDirector` in `src/ui/Story.tsx`):** a single scroll handler picks the region (prelude, seam, or chapters), writes `stage` once per frame, and sets the ground through `applyMode()` (`src/ui/route.ts`), which writes `data-mode` and `<meta name="theme-color">` only on a change. At mount it calls `whenReady` for `avatar`, `loop`, and `portrait` in `light` and `portrait` in `ink`, so the seam never turns toward an unloaded layer.
+- **Seam (`.cohere-seam`):** progress `u = (vh - seam.top) / (seam.height + vh - rest)`, where `rest` is the scroll padding under the mast, runs from `0` as the seam enters the bottom of the screen to `1` as the hero comes to rest at `#story`.
+  - The last line's scene (`loop`) gathers into `portrait` with `mix = smooth(u / 0.44)` at the hero slot's rest position (the live slot rect, moved up by `heroTop - rest`), while `agitation = 0.16 * (1 - mix)` and `settle = smooth(u / 0.46)` calm the optics. The prelude stage unpins and its last line scrolls away above.
+  - At `u >= 0.5` the ground turns to paper, the look to `ink`, the mark to `∃`, and the rail fades in. Scrolling back turns it dark again below `u = 0.44` (hysteresis, so a scroll that stops on the line doesn't flicker).
+  - Past `u = 1` the chapter logic takes over with `portrait` at the live hero slot, which is where the seam left it.
+- **Deep links:** a hash in the URL (`#story`, `#ch-N`, `#garden`) is applied by `index.html` before paint (paper) and scrolled to in a layout effect in `App.tsx`, which runs before the director first measures, so a deep link never flashes the dark ground.
 - **Story section transitions:** active section `i` is the last `[data-scene]` with `rect.top <= 0.5 * vh`. Boundary morphing spans `win = min(0.42 * vh, section.height / 2)`: `mix` runs `0 -> 0.5` approaching the bottom of section `i` and `0.5 -> 1` entering the top of section `i + 1`, smoothed via `smooth(mix)` (snapped to `0` or `1` under `REDUCED`). Adjacent sections sharing the same `data-scene` stay still with no morph.
-- **Decoherence depth scroll:** scroll progress `p` maps `0..N-1` across the stage runway. Each fragment holds focus for the first `34%` of its step, then transitions across the next `42%` (`e = smooth((p - i0 - 0.34) / 0.42)`).
+- **Prelude depth scroll:** scroll progress `p` maps `0..N-1` across the stage runway. Each fragment holds focus for the first `34%` of its step, then transitions across the next `42%` (`e = smooth((p - i0 - 0.34) / 0.42)`).
   - Distance `d = i - (i0 + e)`:
     - Approaching (`d >= 0`): `scale = 1 / (1 + 1.15 * d)`, `opacity = max(0, 1 - 0.86 * d)^1.6`.
     - Passing (`d < 0`): `scale = 1 + 2.4 * |d|`, `opacity = max(0, 1 - 2.6 * |d|)`.
@@ -292,10 +305,11 @@ A raster/photo scene requires four touchpoints beyond a drawn scene:
 - **Reduced motion (`prefers-reduced-motion: reduce`):**
   - CSS disables all animations and transitions globally.
   - `FieldCanvas` skips `requestAnimationFrame` and draws only on `invalidate()` / layer upload / resize, with `time = 0` (`decay = 0` keeps no prior trail, yielding an exact single-frame render; pointer push is disabled; `uWander` stays a tiny frozen per-point offset at `t = 0`).
-  - Story renders all chapter states resolved immediately; Decoherence drops the pinned stage (`.deco.static`) and lays fragments in staggered normal flow (`margin-bottom: 22svh`, every third item indented `clamp(0rem, 8vw, 9rem)`).
-- **No-WebGL2 (`data-gl="off"`):** canvas hides cleanly; `.slot-fallback` reveals the real portrait photograph in Story, `.deco-fallback` reveals the circular avatar in Decoherence, and empty `.aside` slots collapse on narrow screens.
-- **Plain view (`?plain=1`):** single `44rem` column rendering all views linearly with zero canvas and zero motion. Anything added to a view must be reflected in `src/ui/Plain.tsx`.
-- **Keyboard:** `.skip` link to `#main`, visible accent focus rings everywhere, and Decoherence's `focusin` listener jumps (`scrollTo({ top })`, instant rather than smooth) to bring an off-screen focused fragment into view whenever `|scrollY - top| > step * 0.3` (disabled under `REDUCED`).
+  - The page opens on paper (`index.html` checks the media query before paint) and never turns dark. The prelude drops its pinned stage (`.prelude.static`) and lays its lines in staggered normal flow above the hero (`margin-bottom: 22svh`, every third item indented `clamp(0rem, 8vw, 9rem)`), with the mid-screen line's scene drawn in ink beside it on wide screens (narrow screens have no room beside the lines, so the field waits at the hero slot below). There is no seam, and the rail is visible from the start. Story renders all chapter states resolved immediately.
+- **No-WebGL2 (`data-gl="off"`):** canvas hides cleanly; `.deco-fallback` reveals the circular avatar in the prelude opening, `.slot-fallback` reveals the real portrait photograph in the story, the ground still turns from dark to paper in CSS, and empty `.aside` slots collapse on narrow screens.
+- **Headings:** one `h1` on the page, the prelude title; the hero repeats the title as an `h2` (`.hero-display`) at the same display scale.
+- **Plain view (`?plain=1`):** single `44rem` column on paper rendering the six prelude lines, the story, and the work view linearly with zero canvas and zero motion. Anything added to a view must be reflected in `src/ui/Plain.tsx`.
+- **Keyboard:** `.skip` link to `#main`, visible accent focus rings everywhere, the hidden rail out of the tab order on the dark ground, and the prelude's `focusin` listener jumps (`scrollTo({ top })`, instant rather than smooth) to bring an off-screen focused item into view whenever `|scrollY - top| > step * 0.3` (disabled under `REDUCED`).
 - **Performance bar:** 60 fps target floor at `deviceScaleFactor: 2` on the MacBook (still pending hardware measurement on this branch); `npm run build`, `npm run lint`, and `node src/content/jobs.selfcheck.ts` must pass.
 
 ---
@@ -304,7 +318,7 @@ A raster/photo scene requires four touchpoints beyond a drawn scene:
 
 Story is a seven-chapter autobiography (`ch-1`..`ch-7` in `src/content/story.ts`) plus the `garden` interlude. The yes-or-no byte conceit (`.bit`, `.answer` / `[data-measured]`, `.premise`, `.qed` / `.byte` / `.byte-reads`, `@keyframes waver`, `BYTE`) has been removed from code, CSS, Plain view, fragments, the page shell, and the social card. `.tombstone` survives as the end mark of `ch-7`.
 
-- **Keep unchanged:** all CSS tokens, Spectral/IBM Plex typography hierarchy, two-ground Coherence/Decoherence architecture, `.mast`, the two-column Story grid (`.hero`, `.chapter`, `.interlude`, `.closing`), sticky `.slot` + `data-scene` scroll choreography, the WebGL2 `Field` engine and scene sampling rules, the `Work` view, and the accessibility/fallback/plain-view guarantees.
+- **Keep unchanged:** all CSS tokens, Spectral/IBM Plex typography hierarchy, the two grounds and the prelude, seam, story order, `.mast`, the two-column Story grid (`.hero`, `.chapter`, `.interlude`, `.closing`), sticky `.slot` + `data-scene` scroll choreography, the WebGL2 `Field` engine and scene sampling rules, the `Work` view, and the accessibility/fallback/plain-view guarantees.
 - **Adding a chapter:** add it to `chapters` (id `ch-N`, `period`, `title`, `scene`, `body` of at least three paragraphs, optional `figures` and `work: { id, label }[]`), then update the id list in `src/content/jobs.selfcheck.ts` section 1. The rail and Plain view read from `chapters` directly.
 - **Adding a scene:** add a `SceneId` in `story.ts`, append its name to the end of `LAYERS`, and add its drawer to `BUILD` in `src/field/scenes.ts`.
-- **Selfcheck coverage:** technical numbers are asserted in the Work view only; `Dr. Hurst wrote the original solver` stays asserted in both Story and Work; fragment `from` anchors must resolve to `ch-1`..`ch-7` or `garden`.
+- **Selfcheck coverage:** technical numbers are asserted in the Work view only; `Dr. Hurst wrote the original solver` stays asserted in both Story and Work; the prelude is exactly the six lines in order, each carrying only its line, scene, position, and the chapter it comes from; the story view has one `h1`; and the pre-paint script handles the work view, the plain view, story anchors, and reduced motion.

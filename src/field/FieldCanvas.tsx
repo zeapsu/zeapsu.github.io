@@ -60,8 +60,10 @@ export function FieldCanvas() {
       document.addEventListener('pointerleave', onLeave)
     }
 
+    // The look on screen; `data-look` mirrors it for tests and tools.
     let shown: Look = stage.look
-    let fade = 1
+    root.dataset.look = shown
+    let fade = 0
     let lastY = scrollY
     let speed = 0
     let colors = { key: '', ink: [0, 0, 0] as [number, number, number], accent: [1, 0, 0] as [number, number, number], ground: [0, 0, 0] as [number, number, number] }
@@ -70,6 +72,7 @@ export function FieldCanvas() {
       if (key === colors.key) return
       colors = { key, ink: cssColor('--field'), accent: cssColor('--accent'), ground: cssColor('--ground') }
     }
+    readColors()
 
     const t0 = performance.now()
     let raf = 0
@@ -81,17 +84,23 @@ export function FieldCanvas() {
       const light = shown === 'light'
       const dpr = Math.min(devicePixelRatio || 1, light ? 1.5 : 2)
       field.resize(w, h, dpr)
-      readColors()
 
       // A look change dips the field out, swaps pipelines, and brings it back.
+      // The ground flips with the look, so the colours stay on the outgoing
+      // look until the swap; otherwise the light pipeline would paint the new
+      // paper ground for a few frames. The dip is short so a fast scroll never
+      // waits on an empty field.
       if (shown !== stage.look) {
-        fade += (0 - fade) * (REDUCED ? 1 : 0.22)
-        if (fade < 0.03) {
+        fade += (0 - fade) * (REDUCED ? 1 : 0.34)
+        if (fade < 0.04) {
           shown = stage.look
-          colors.key = ''
+          root.dataset.look = shown
           readColors()
         }
-      } else fade += (1 - fade) * (REDUCED ? 1 : 0.07)
+      } else {
+        readColors()
+        fade += (1 - fade) * (REDUCED ? 1 : 0.12)
+      }
 
       const dy = Math.abs(scrollY - lastY)
       lastY = scrollY
@@ -115,7 +124,8 @@ export function FieldCanvas() {
         rectB: stage.rectB,
         look: shown,
         time: REDUCED ? 0 : (performance.now() - t0) / 1000,
-        agitation: REDUCED ? 0 : Math.min(1, stage.agitation + speed * (light ? 0.9 : 0.35)),
+        agitation: REDUCED ? 0 : Math.min(1, stage.agitation + speed * (light ? 0.9 * (1 - stage.settle) : 0.35)),
+        settle: stage.settle,
         pointer: REDUCED ? { x: -999, y: -999, k: 0 } : pointer,
         size: Math.min(2.6, Math.max(1.15, scale / 190)) * (small ? 1.5 : 1) * (light ? 1.15 : 1),
         fade,

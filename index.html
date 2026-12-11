@@ -11,10 +11,18 @@
     <meta name="author" content="Andry Paez" />
     <!-- theme-color mirrors the page ground of the active mode (--ground in index.css) -->
     <meta name="theme-color" content="#ece7dc" />
-    <!-- apply the mode from the URL before first paint so the ground never flashes -->
+    <!-- set the starting ground before first paint so it never flashes. A fresh
+         visit opens on the dark prelude; the work view, the plain view, a link
+         into the story, and reduced motion open on paper -->
     <script>
       try {
-        if (new URLSearchParams(location.search).get('mode') === 'decoherence') {
+        var q = new URLSearchParams(location.search)
+        var paper =
+          q.get('view') === 'work' ||
+          q.has('plain') ||
+          /^#(story|ch-\d+|garden)$/.test(location.hash) ||
+          matchMedia('(prefers-reduced-motion: reduce)').matches
+        if (!paper) {
           document.documentElement.dataset.mode = 'decoherence'
           document.querySelector('meta[name="theme-color"]').content = '#060609'
         }
