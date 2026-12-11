@@ -1,77 +1,71 @@
-import { useEffect, useState } from 'react'
-import { Hero } from './ui/Hero'
-import { Panels } from './ui/Panels'
-import { StaticFallback } from './ui/Sections'
-import { useReveal, useStackedDeck } from './ui/reveal'
-import { PRIMARY_JOB, type JobId } from './content/jobs'
+import { useCallback, useEffect, useLayoutEffect, useState } from 'react'
+import { type ViewId } from './content/site'
+import { FieldCanvas } from './field/FieldCanvas'
+import { Mast } from './ui/Mast'
+import { Story } from './ui/Story'
+import { Work } from './ui/Work'
+import { Plain } from './ui/Plain'
+import { readRoute, hrefFor, applyMode, type Go } from './ui/route'
 
-// Flat, content-first portfolio: one identity, four facets. No gate, no worlds.
-// The hero states "I am a <rotating focus>" and doubles as the filter. A locked
-// focus themes the single page accent, sorts projects, lights its skill branch,
-// and swaps the resume; nothing is ever hidden. `?plain=1` is the ungated
-// plain-text path (a11y + crawl floor).
+// One page, two views. The story is a single scroll: a dark prelude, a seam
+// where the page turns to paper, then the chapters. The work view is the
+// record without the story. The URL carries the view (see ui/route.ts) and
+// ?plain=1 renders everything as a plain document.
+
+/** Land on the hash target if there is one, else the top (and reset focus). */
+function land() {
+  const id = location.hash.slice(1)
+  const el = id ? document.getElementById(id) : null
+  if (el) el.scrollIntoView()
+  else {
+    scrollTo(0, 0)
+    document.getElementById('main')?.focus({ preventScroll: true })
+  }
+}
 
 export default function App() {
-  // `locked` is the clicked focus (outlives the hover); `preview` is the
-  // hovered/focused one (transient). The active lens is locked-over-preview:
-  // a click pins the page and hover stops steering until unlocked. When
-  // neither is set the hero cycles and the accent falls back to the
-  // primary focus. Deliberately NOT persisted across reloads: a fresh visit
-  // re-enters the idle cycle (only the lights choice persists).
-  const [locked, setLocked] = useState<JobId | null>(null)
-  const [preview, setPreview] = useState<JobId | null>(null)
-  const lens = locked ?? preview
-  const accent = lens ?? PRIMARY_JOB
+  const [route, setRoute] = useState(readRoute)
+  const { view, plain } = route
 
-  // Global theme flip: every sheet swaps light<->dark but the section-by-
-  // section alternation is preserved. index.html applies the saved choice
-  // pre-paint; this state just keeps React and the toggle in sync.
-  const [lightsOff, setLightsOff] = useState(() => {
-    try {
-      return localStorage.lightsOff === '1'
-    } catch {
-      return false
-    }
-  })
-  useEffect(() => {
-    document.documentElement.dataset.theme = lightsOff ? 'dark' : 'light'
-    // keep the browser chrome (mobile status/address bar) on the page ground;
-    // hexes mirror --bg in index.css
-    document
-      .querySelector('meta[name="theme-color"]')
-      ?.setAttribute('content', lightsOff ? '#0b0a12' : '#d8d0c2')
-    try {
-      localStorage.lightsOff = lightsOff ? '1' : '0'
-    } catch {
-      /* private mode: the choice just doesn't persist */
-    }
-  }, [lightsOff])
+  const go = useCallback<Go>((v: ViewId = 'story', hash?: string) => {
+    const same = readRoute().view === v
+    history.pushState(null, '', hrefFor(v, hash))
+    // Same view: nothing remounts, so move the page here.
+    if (same) land()
+    else setRoute(readRoute())
+  }, [])
 
   useEffect(() => {
-    document.documentElement.dataset.job = accent
-  }, [accent])
+    const onPop = () => setRoute(readRoute())
+    addEventListener('popstate', onPop)
+    // An old ?mode= link drops the parameter.
+    const q = new URLSearchParams(location.search)
+    if (q.has('mode') && !q.has('plain')) history.replaceState(null, '', hrefFor(readRoute().view, location.hash.slice(1)))
+    return () => removeEventListener('popstate', onPop)
+  }, [])
 
-  useReveal()
-  useStackedDeck()
+  // The story sets the ground from its scroll position; the work and plain
+  // views are always on paper. index.html applies the starting ground before
+  // first paint. Layout effects run before the story's scroll handler first
+  // measures, so a deep link is already in place when it does.
+  useLayoutEffect(() => {
+    document.documentElement.dataset.view = view
+    if (plain || view === 'work') applyMode('coherence')
+    land()
+  }, [view, plain])
 
-  if (new URLSearchParams(location.search).has('plain')) return <StaticFallback />
+  if (plain) return <Plain />
 
   return (
     <>
-      <button
-        className="mode-toggle"
-        aria-pressed={lightsOff}
-        onClick={() => setLightsOff((v) => !v)}
-      >
-        {lightsOff ? 'lights on' : 'lights off'}
-      </button>
-      <Hero
-        locked={locked}
-        preview={preview}
-        onPreview={setPreview}
-        onLock={(id) => setLocked((cur) => (cur === id ? null : id))}
-      />
-      <Panels lens={lens} inverted={lightsOff} />
+      <a className="skip" href="#main">
+        Skip to content
+      </a>
+      <FieldCanvas />
+      <Mast view={view} go={go} />
+      <main id="main" key={view} tabIndex={-1}>
+        {view === 'work' ? <Work go={go} /> : <Story go={go} />}
+      </main>
     </>
   )
 }

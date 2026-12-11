@@ -1,32 +1,15 @@
-# React + TypeScript + Vite
+# zeapsu.github.io
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Andry Paez's portfolio site, live at https://zeapsu.github.io. Vite, TypeScript, and React, with a hand-written WebGL2 point field and no router.
 
-Currently, two official plugins are available:
+The site opens with a dark prelude that settles onto paper for seven autobiographical chapters, with a work view for anyone who just wants the record (`?view=work`) and a canvas-free version of everything (`?plain=1`).
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev                          # dev server
+npm run build                        # type-check and build
+npm run lint                         # oxlint
+node src/content/jobs.selfcheck.ts   # content and token checks, also run in CI
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+All copy lives in `src/content/`. See [AGENTS.md](AGENTS.md) for the architecture map, the content rules, and how changes are verified. Pushing to `main` deploys to GitHub Pages.

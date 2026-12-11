@@ -1,0 +1,99 @@
+import { site, closing } from '../content/site'
+import { hero, chapters, interlude } from '../content/story'
+import { fragments } from '../content/fragments'
+import { intro as workIntro, entries, experience, education } from '../content/work'
+import { media } from '../content/media'
+import { Entry, Rows, Honors, Tools, Contact } from './Work'
+import { hrefFor } from './route'
+
+// ?plain=1: every word on the site in one document, in reading order, with
+// no canvas and nothing that depends on scrolling. This is the accessibility
+// and crawl floor, so anything added to a view has to be added here too.
+export function Plain() {
+  const p = media.portrait
+  return (
+    <main className="plain" id="main">
+      <p>
+        <a href="./">Back to the full site</a>
+      </p>
+      <h1>{site.title}</h1>
+      <p>
+        {site.name}, also {site.handle}
+      </p>
+      {fragments.map((f) => (
+        <p key={f.id}>{f.tone === 'code' ? <code>{f.text}</code> : f.text}</p>
+      ))}
+      <img className="work-portrait" src={p.src} alt={p.alt} width={p.w} height={p.h} />
+      <Contact />
+
+      <h2>The story</h2>
+      <p>{hero.lede}</p>
+      <p>{hero.invite}</p>
+      {chapters.map((ch, k) => (
+        <section key={ch.id}>
+          <h3>
+            {k + 1}. {ch.title}
+          </h3>
+          <p>{ch.period}.</p>
+          {ch.body.map((t) => (
+            <p key={t.slice(0, 32)}>{t}</p>
+          ))}
+          {ch.figures?.map((f) =>
+            f.kind === 'code' ? (
+              <p key={f.caption}>
+                <code>{f.code}</code> {f.caption}
+              </p>
+            ) : f.kind === 'readout' ? (
+              <p key={f.caption}>
+                {f.from} to {f.to}. {f.caption}
+              </p>
+            ) : (
+              <p key={f.caption}>{f.caption}</p>
+            ),
+          )}
+          {ch.work && (
+            <p>
+              {ch.work.map((w, i) => (
+                <span key={w.id}>
+                  {i > 0 && ' · '}
+                  <a href={hrefFor('work', w.id)}>{w.label}</a>
+                </span>
+              ))}
+            </p>
+          )}
+        </section>
+      ))}
+      <section>
+        <h3>{interlude.title}</h3>
+        <p>{interlude.period}.</p>
+        {interlude.body.map((t) => (
+          <p key={t.slice(0, 32)}>{t}</p>
+        ))}
+        <p>{interlude.figure.caption}</p>
+        <p>
+          <a href={interlude.cta.href}>{interlude.cta.label}</a>
+        </p>
+      </section>
+      <h3>{closing.title}</h3>
+      {closing.body.map((t) => (
+        <p key={t.slice(0, 32)}>{t}</p>
+      ))}
+      <p>{closing.contact}</p>
+
+      <h2>The work</h2>
+      <p>{workIntro.line}</p>
+      <p>{workIntro.body}</p>
+      {entries.map((e) => (
+        <Entry key={e.id} e={e} />
+      ))}
+      <h3>Experience</h3>
+      <Rows rows={experience} />
+      <h3>Education</h3>
+      <Rows rows={education} />
+      <h3>Honors and programs</h3>
+      <Honors />
+      <h3>What I work in</h3>
+      <Tools />
+    </main>
+  )
+}
