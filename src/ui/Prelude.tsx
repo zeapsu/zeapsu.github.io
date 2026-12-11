@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { site } from '../content/site'
 import { fragments } from '../content/fragments'
 import { media } from '../content/media'
-import { REDUCED } from '../field/stage'
+import { useReducedMotion } from '../field/stage'
 import { ITEMS, stepOf } from './prelude-place'
 
 // The prelude: the title and six lines from the story on one pinned dark
@@ -13,12 +13,30 @@ import { ITEMS, stepOf } from './prelude-place'
 
 export function Prelude() {
   const root = useRef<HTMLDivElement>(null)
+  const reduced = useReducedMotion()
   const avatar = media.avatar
 
   // Tabbing to the link in a far item brings that item forward.
   useEffect(() => {
     const el = root.current
-    if (!el || REDUCED) return
+    if (!el) return
+    if (reduced) {
+      // Clear any inline depth-scroll styles when switching to static flow live.
+      const st = el.querySelector<HTMLElement>('.prelude-stage')
+      if (st) {
+        st.style.opacity = ''
+        st.style.visibility = ''
+      }
+      el.querySelectorAll<HTMLElement>('.frag').forEach((n) => {
+        n.style.transform = ''
+        n.style.opacity = ''
+        n.style.visibility = ''
+        n.style.filter = ''
+        n.style.pointerEvents = ''
+        n.style.zIndex = ''
+      })
+      return
+    }
     const onFocus = (ev: FocusEvent) => {
       const nodes = Array.from(el.querySelectorAll<HTMLElement>('.frag'))
       const frag = (ev.target as HTMLElement).closest('.frag')
@@ -30,11 +48,11 @@ export function Prelude() {
     }
     el.addEventListener('focusin', onFocus)
     return () => el.removeEventListener('focusin', onFocus)
-  }, [])
+  }, [reduced])
 
   return (
     <div
-      className={`prelude${REDUCED ? ' static' : ''}`}
+      className={`prelude${reduced ? ' static' : ''}`}
       ref={root}
       style={{ '--count': ITEMS.length } as React.CSSProperties}
     >

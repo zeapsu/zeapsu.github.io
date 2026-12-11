@@ -160,6 +160,10 @@ main {
   animation: arrive 0.7s ease;
 }
 
+main:focus {
+  outline: none;
+}
+
 @keyframes arrive {
   from {
     opacity: 0;
@@ -837,6 +841,10 @@ main {
    portrait (see Story.tsx). */
 .cohere-seam {
   height: 100svh;
+}
+
+:root[data-gl='off'] .cohere-seam {
+  height: 12svh;
 }
 
 /* Reduced motion: no pinned stage, the lines simply follow one another on

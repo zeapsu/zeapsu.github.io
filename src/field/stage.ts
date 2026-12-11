@@ -1,6 +1,7 @@
 // What the field should be showing right now. The views write this from
 // their scroll handlers and the canvas reads it every frame, so React state
 // stays out of the render loop.
+import { useSyncExternalStore } from 'react'
 import type { SceneId } from '../content/story'
 import type { Look } from './scenes'
 import type { Rect } from './Field'
@@ -51,8 +52,23 @@ export function onInvalidate(l: Listener) {
   }
 }
 
-export const REDUCED =
-  typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches
+const reducedMq = typeof matchMedia !== 'undefined' ? matchMedia('(prefers-reduced-motion: reduce)') : null
+
+export function isReduced() {
+  return reducedMq?.matches ?? false
+}
+
+export function useReducedMotion() {
+  return useSyncExternalStore(
+    (onChange) => {
+      if (!reducedMq) return () => {}
+      reducedMq.addEventListener('change', onChange)
+      return () => reducedMq.removeEventListener('change', onChange)
+    },
+    isReduced,
+    () => false,
+  )
+}
 
 export const smooth = (t: number) => {
   const x = Math.min(1, Math.max(0, t))

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { site, closing, type ModeId } from '../content/site'
 import { hero, chapters, interlude, type Chapter, type Figure as Fig } from '../content/story'
 import { media } from '../content/media'
-import { stage, invalidate, smooth, REDUCED } from '../field/stage'
+import { stage, invalidate, smooth, useReducedMotion } from '../field/stage'
 import { whenReady } from '../field/ready'
 import type { Rect } from '../field/Field'
 import type { SceneId } from '../content/story'
@@ -34,7 +34,7 @@ const TURN_BACK = 0.44
  * under the reading line (`active`) and the last chapter scrolled into
  * (`reached`).
  */
-function useDirector(onChange: (active: number, reached: number) => void) {
+function useDirector(reduced: boolean, onChange: (active: number, reached: number) => void) {
   const cb = useRef(onChange)
   cb.current = onChange
 
@@ -93,14 +93,17 @@ function useDirector(onChange: (active: number, reached: number) => void) {
 
       const heroTop = sections[0].getBoundingClientRect().top
 
-      if (pre && seam && !REDUCED && heroTop > rest) {
+      if (pre && seam && !reduced && heroTop > rest) {
         const f = placePrelude(pre, frags, vw, vh)
         const sr = seam.getBoundingClientRect()
         // 0 as the seam enters the bottom of the screen, 1 as the hero
         // comes to rest under the mast.
         const u = Math.min(1, Math.max(0, (vh - sr.top) / (sr.height + vh - rest)))
         if (u <= 0) {
-          if (preStage) preStage.style.opacity = ''
+          if (preStage) {
+            preStage.style.opacity = ''
+            preStage.style.visibility = ''
+          }
           stage.from = f.from
           stage.to = f.to
           stage.mix = f.mix
@@ -111,7 +114,11 @@ function useDirector(onChange: (active: number, reached: number) => void) {
           turn('decoherence')
         } else {
           // Fade the last prelude line out before the unpinned stage reaches the mast.
-          if (preStage) preStage.style.opacity = (1 - smooth(u / 0.18)).toFixed(3)
+          const op = 1 - smooth(u / 0.18)
+          if (preStage) {
+            preStage.style.opacity = op.toFixed(3)
+            preStage.style.visibility = op <= 0.01 ? 'hidden' : ''
+          }
           // The last line's scene gathers into the portrait where the hero's
           // slot will be at rest, and holds there while the hero rises to it.
           const k = smooth(u / 0.44)
@@ -130,12 +137,15 @@ function useDirector(onChange: (active: number, reached: number) => void) {
         return
       }
 
-      if (preStage) preStage.style.opacity = REDUCED ? '' : '0'
+      if (preStage) {
+        preStage.style.opacity = reduced ? '' : '0'
+        preStage.style.visibility = reduced ? '' : 'hidden'
+      }
       turn('coherence')
       stage.settle = 0
       stage.agitation = 0
 
-      if (pre && REDUCED && heroTop > c && vw >= 760) {
+      if (pre && reduced && heroTop > c && vw >= 760) {
         // Reduced motion: the prelude is in normal flow, each line with its
         // scene beside it. Narrow screens have no room beside the lines, so
         // there the field waits at the hero's slot below.
@@ -177,7 +187,7 @@ function useDirector(onChange: (active: number, reached: number) => void) {
       stage.to = sections[to].dataset.scene as SceneId
       stage.rectA = slotRects[from]
       stage.rectB = slotRects[to]
-      stage.mix = REDUCED ? (mix < 0.5 ? 0 : 1) : smooth(mix)
+      stage.mix = reduced ? (mix < 0.5 ? 0 : 1) : smooth(mix)
       invalidate()
     }
 
@@ -200,7 +210,7 @@ function useDirector(onChange: (active: number, reached: number) => void) {
       ro.disconnect()
       cancelAnimationFrame(raf)
     }
-  }, [])
+  }, [reduced])
 }
 
 function Slot({ fallback }: { fallback?: keyof typeof media }) {
@@ -304,7 +314,8 @@ function Register({ active, reached }: { active: number; reached: number }) {
 
 export function Story({ go }: { go: Go }) {
   const [state, setState] = useState({ active: -1, reached: -1 })
-  useDirector((active, reached) => setState({ active, reached }))
+  const reduced = useReducedMotion()
+  useDirector(reduced, (active, reached) => setState({ active, reached }))
   const last = chapters.length - 1
 
   return (
@@ -312,7 +323,7 @@ export function Story({ go }: { go: Go }) {
       <Register active={state.active} reached={state.reached} />
 
       <Prelude />
-      {!REDUCED && <div className="cohere-seam" aria-hidden="true" />}
+      {!reduced && <div className="cohere-seam" aria-hidden="true" />}
 
       <section className="hero" id="story" data-scene="portrait" aria-labelledby="story-t">
         <div className="hero-title">

@@ -83,6 +83,7 @@ export function placePrelude(el: HTMLElement, nodes: HTMLElement[], vw: number, 
     const near = Math.abs(d)
     node.style.transform = `translate3d(calc(-50% + ${(tx * scale).toFixed(1)}px), calc(-50% + ${(ty * scale).toFixed(1)}px), 0) scale(${scale.toFixed(4)}) rotate(${(rot * (1 + near)).toFixed(2)}deg)`
     node.style.opacity = opacity.toFixed(3)
+    node.style.visibility = opacity <= 0.01 ? 'hidden' : ''
     node.style.setProperty('--ghost', `${Math.min(18, near * 16).toFixed(1)}px`)
     node.style.filter = near > 0.04 && opacity > 0 ? `blur(${Math.min(7, near * 5).toFixed(1)}px)` : 'none'
     node.style.pointerEvents = near < 0.3 ? 'auto' : 'none'

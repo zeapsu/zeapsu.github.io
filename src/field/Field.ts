@@ -116,7 +116,7 @@ in float vAccent;
 out vec4 o;
 void main() {
   float d = length(gl_PointCoord - 0.5);
-  float a = smoothstep(0.5, 0.14, d) * vAlpha * uGain;
+  float a = (1.0 - smoothstep(0.14, 0.5, d)) * vAlpha * uGain;
   o = vec4(mix(uColor, uAccent, vAccent) * a, a);
 }`
 
@@ -159,8 +159,8 @@ void main() {
   vec3 col = uGround + bg * (1.0 - 0.55 * dot(c, c) * 4.0) + vec3(r, gb);
   col *= 1.0 - 0.38 * smoothstep(0.25, 0.85, length(c));
   col += (hash(px + fract(uTime) * 91.0) - 0.5) * 0.028;
-  // premultiplied: during a look change the CSS ground shows through
-  o = vec4(max(col, 0.0) * uFade, uFade);
+  // premultiplied: clamp before fade so RGB never exceeds alpha
+  o = vec4(clamp(col, 0.0, 1.0) * uFade, uFade);
 }`
 
 // Sampled layers are kept per point count so a remount after a lost context
@@ -170,7 +170,10 @@ function layerData(index: number, n: number) {
   const key = `${index}:${n}`
   let p = cache.get(key)
   if (!p) {
-    p = buildLayer(index, n)
+    p = buildLayer(index, n).catch((err) => {
+      cache.delete(key)
+      throw err
+    })
     cache.set(key, p)
   }
   return p
@@ -186,6 +189,8 @@ export class Field {
   private layers: WebGLTexture
   private loaded = new Set<number>()
   private pending = new Set<number>()
+  private failed = new Set<number>()
+  private retries = new Map<number, number>()
   private targets: { fbo: WebGLFramebuffer; tex: WebGLTexture }[] = []
   private targetSize = [0, 0]
   private flip = 0
@@ -195,6 +200,7 @@ export class Field {
   private uniforms = new Map<WebGLProgram, Map<string, WebGLUniformLocation | null>>()
   private canvas: HTMLCanvasElement
   onLayer: (() => void) | null = null
+  onFail: ((index: number) => void) | null = null
 
   constructor(canvas: HTMLCanvasElement, side: number) {
     this.canvas = canvas
@@ -248,7 +254,7 @@ export class Field {
 
   /** Ask for a layer; it uploads when its points have been sampled. */
   ensure(index: number) {
-    if (index < 0 || this.loaded.has(index) || this.pending.has(index)) return
+    if (index < 0 || this.loaded.has(index) || this.pending.has(index) || this.failed.has(index)) return
     this.pending.add(index)
     layerData(index, this.count)
       .then((data) => {
@@ -257,9 +263,18 @@ export class Field {
         gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.layers)
         gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, index, this.side, this.side, 1, gl.RGBA, gl.FLOAT, data)
         this.loaded.add(index)
+        this.retries.delete(index)
         this.onLayer?.()
       })
-      .catch((err) => console.warn('field layer failed', LAYERS[index], err))
+      .catch((err) => {
+        const tries = (this.retries.get(index) ?? 0) + 1
+        this.retries.set(index, tries)
+        if (tries >= 2) {
+          this.failed.add(index)
+          console.warn('field layer failed', LAYERS[index], err)
+          this.onFail?.(index)
+        }
+      })
       .finally(() => this.pending.delete(index))
   }
 

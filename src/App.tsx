@@ -12,12 +12,15 @@ import { readRoute, hrefFor, applyMode, type Go } from './ui/route'
 // record without the story. The URL carries the view (see ui/route.ts) and
 // ?plain=1 renders everything as a plain document.
 
-/** Land on the hash target if there is one, else the top. */
+/** Land on the hash target if there is one, else the top (and reset focus). */
 function land() {
   const id = location.hash.slice(1)
   const el = id ? document.getElementById(id) : null
   if (el) el.scrollIntoView()
-  else scrollTo(0, 0)
+  else {
+    scrollTo(0, 0)
+    document.getElementById('main')?.focus({ preventScroll: true })
+  }
 }
 
 export default function App() {
@@ -60,7 +63,7 @@ export default function App() {
       </a>
       <FieldCanvas />
       <Mast view={view} go={go} />
-      <main id="main" key={view}>
+      <main id="main" key={view} tabIndex={-1}>
         {view === 'work' ? <Work go={go} /> : <Story go={go} />}
       </main>
     </>

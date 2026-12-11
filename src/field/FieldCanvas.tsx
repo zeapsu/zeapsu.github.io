@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Field, type Frame } from './Field'
 import { LAYERS, layerFor, type Look } from './scenes'
-import { stage, onInvalidate, REDUCED } from './stage'
+import { stage, onInvalidate, useReducedMotion } from './stage'
 import { setField, releaseField } from './ready'
 
 // One fixed canvas behind the page. It owns the WebGL context, the pointer,
@@ -19,6 +19,7 @@ export function FieldCanvas() {
   const ref = useRef<HTMLCanvasElement>(null)
   // Bumped when the GL context is lost, which remounts the canvas.
   const [epoch, setEpoch] = useState(0)
+  const reduced = useReducedMotion()
 
   useEffect(() => {
     const canvas = ref.current
@@ -35,6 +36,10 @@ export function FieldCanvas() {
       return
     }
     root.dataset.gl = 'on'
+    field.onFail = (index) => {
+      const name = LAYERS[index]
+      if (name.startsWith('avatar-') || name.startsWith('portrait-')) root.dataset.gl = 'off'
+    }
     setField(field)
 
     const onLost = (e: Event) => {
@@ -54,7 +59,7 @@ export function FieldCanvas() {
       pointer.tk = 1
     }
     const onLeave = () => (pointer.tk = 0)
-    if (!REDUCED) {
+    if (!reduced) {
       addEventListener('pointermove', onMove, { passive: true })
       addEventListener('pointerdown', onMove, { passive: true })
       document.addEventListener('pointerleave', onLeave)
@@ -81,17 +86,12 @@ export function FieldCanvas() {
     const draw = () => {
       const w = innerWidth
       const h = innerHeight
-      const light = shown === 'light'
-      const dpr = Math.min(devicePixelRatio || 1, light ? 1.5 : 2)
-      field.resize(w, h, dpr)
 
       // A look change dips the field out, swaps pipelines, and brings it back.
-      // The ground flips with the look, so the colours stay on the outgoing
-      // look until the swap; otherwise the light pipeline would paint the new
-      // paper ground for a few frames. The dip is short so a fast scroll never
-      // waits on an empty field.
+      // Swap before sizing so reversing into the light look allocates FBOs once
+      // at the new look's DPR cap.
       if (shown !== stage.look) {
-        fade += (0 - fade) * (REDUCED ? 1 : 0.34)
+        fade += (0 - fade) * (reduced ? 1 : 0.34)
         if (fade < 0.04) {
           shown = stage.look
           root.dataset.look = shown
@@ -99,8 +99,12 @@ export function FieldCanvas() {
         }
       } else {
         readColors()
-        fade += (1 - fade) * (REDUCED ? 1 : 0.12)
+        fade += (1 - fade) * (reduced ? 1 : 0.12)
       }
+
+      const light = shown === 'light'
+      const dpr = Math.min(devicePixelRatio || 1, light ? 1.5 : 2)
+      field.resize(w, h, dpr)
 
       const dy = Math.abs(scrollY - lastY)
       lastY = scrollY
@@ -123,10 +127,10 @@ export function FieldCanvas() {
         rectA: stage.rectA,
         rectB: stage.rectB,
         look: shown,
-        time: REDUCED ? 0 : (performance.now() - t0) / 1000,
-        agitation: REDUCED ? 0 : Math.min(1, stage.agitation + speed * (light ? 0.9 * (1 - stage.settle) : 0.35)),
+        time: reduced ? 0 : (performance.now() - t0) / 1000,
+        agitation: reduced ? 0 : Math.min(1, stage.agitation + speed * (light ? 0.9 * (1 - stage.settle) : 0.35)),
         settle: stage.settle,
-        pointer: REDUCED ? { x: -999, y: -999, k: 0 } : pointer,
+        pointer: reduced ? { x: -999, y: -999, k: 0 } : pointer,
         size: Math.min(2.6, Math.max(1.15, scale / 190)) * (small ? 1.5 : 1) * (light ? 1.15 : 1),
         fade,
         color: colors.ink,
@@ -136,16 +140,17 @@ export function FieldCanvas() {
       field.render(frame, dpr)
     }
 
-    // Warm the remaining layers a few at a time once the first frame is out.
+    // Warm the remaining layers only while the field is active.
     let warm = 0
     const warmTimer = setInterval(() => {
+      if (!stage.active) return
       while (warm < LAYERS.length && field.has(warm)) warm++
       if (warm >= LAYERS.length) return clearInterval(warmTimer)
       field.ensure(warm++)
     }, 260)
 
     let stop: () => void
-    if (REDUCED) {
+    if (reduced) {
       // No loop: draw when the stage changes, a layer lands, or the window
       // resizes. A second pass lets a look change finish its swap.
       const once = () => {
@@ -185,7 +190,7 @@ export function FieldCanvas() {
       field.dispose()
       releaseField(field)
     }
-  }, [epoch])
+  }, [epoch, reduced])
 
   return <canvas key={epoch} ref={ref} className="field" aria-hidden="true" />
 }

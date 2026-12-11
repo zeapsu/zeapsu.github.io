@@ -2,7 +2,7 @@
 
 Andry Paez's portfolio site, live at https://zeapsu.github.io. Vite, TypeScript, and React, with a hand-written WebGL2 point field and no router.
 
-The site tells its story as eight chapters, with a work view for anyone who just wants the record (`?view=work`), an alternate visual mode (`?mode=decoherence`), and a canvas-free version of everything (`?plain=1`).
+The site opens with a dark prelude that settles onto paper for seven autobiographical chapters, with a work view for anyone who just wants the record (`?view=work`) and a canvas-free version of everything (`?plain=1`).
 
 ```bash
 npm install
