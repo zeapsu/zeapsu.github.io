@@ -34,8 +34,8 @@ export const media: Record<string, Media> = {
   jetson: {
     src: jetson,
     alt: 'A Jetson Orin Nano Developer Kit sitting on its box on a desk.',
-    w: 1400,
-    h: 1050,
+    w: 1050,
+    h: 1400,
   },
   qaoa: {
     src: qaoa,
