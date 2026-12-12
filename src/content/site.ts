@@ -15,9 +15,9 @@ export const site = {
   cv: '/resume/Andry_Paez_CV_2026.pdf',
   // Role-tailored one-pagers; the CV above is the full record.
   resumes: [
-    { label: 'Robotics', href: '/resume/Andry_Paez_robotics.pdf' },
-    { label: 'AI systems', href: '/resume/Andry_Paez_ai_systems.pdf' },
-    { label: 'Research software', href: '/resume/Andry_Paez_research_swe.pdf' },
+    { label: 'Systems', href: '/resume/Andry_Paez_systems.pdf' },
+    { label: 'Software', href: '/resume/Andry_Paez_software.pdf' },
+    { label: 'Research', href: '/resume/Andry_Paez_research.pdf' },
   ],
 }
 
