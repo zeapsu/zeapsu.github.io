@@ -98,7 +98,7 @@ All fonts are self-hosted via `@fontsource` in `src/main.tsx` (zero external fon
 | Prelude `say` (default) | `300 clamp(1.7rem, 3.3vw, 2.8rem) / 1.2 var(--serif)` | `-0.01em`, chromatic ghost `text-shadow` |
 | Prelude `shout` / title (`.prelude-title`, the page's one `h1`) | `200 clamp(2.9rem, 7.4vw, 6.4rem) / 0.98 var(--serif)` | `-0.03em` |
 | Prelude `code` | `300 min(clamp(2rem, 5.6vw, 4.4rem), 7.4vw) / 1.1 var(--mono)` | `var(--accent)`, `white-space: nowrap` on desktop |
-| Prelude skip link (`.prelude-skip`) | `400 0.8rem / 1 var(--mono)` | `var(--ink-2)`, `margin-top: 2.25rem`, `a::after` adds ` \2193` |
+| Prelude skip link (`.prelude-skip`) | `400 0.875rem / 1.2 var(--mono)` | `var(--ink-2)`, `margin-top: 1.5rem`, `a` is `inline-flex` with `min-height: 2.75rem` (`44px`), `a::after` adds `\00a0\2193` |
 | Plain view (`.plain`) | H1 `300 2.6rem / 1.1`, H2 `400 1.7rem / 1.2`, H3 `400 1.25rem / 1.3` (`--serif`) | `max-width: 44rem`, `padding: 3rem 1.25rem 6rem`; H2 has `border-top: 1px solid var(--ink)`; `.entry`, `.rows`, `.honors`, `.tools` switch to `var(--sans)` |
 
 ---
@@ -128,21 +128,21 @@ Global layout tokens and root rules in `src/index.css`:
 
 - Hidden on the dark ground (`opacity: 0; visibility: hidden; pointer-events: none`, so its links also leave the tab order) and fades in (`0.6s`) once the story turns to paper.
 - Fixed vertical rail (`z-index: 21`, `left: clamp(0.5rem, 1.6vw, 1.5rem)`, `top: 50%; transform: translateY(-50%)`, `font: 400 0.82rem / 1 var(--mono)`), inside `--rail: 2.75rem`.
-- Displays `1.9rem` circular links (`gap: 0.1rem`) holding the ordinals `01`..`07`. Ordinals rest in `var(--ink-3)` and switch to `var(--ink)` via `[data-on]` once that chapter has been scrolled into (the last chapter reached stays lit through the interlude and closing); the chapter under the reading line gets `box-shadow: inset 0 0 0 1px var(--accent)` and `color: var(--accent)` on `[aria-current="step"]`.
-- At `<= 959px`, relocates into the top bar at `right: var(--gutter); top: 2.35rem` as a horizontal row of `1.75rem x 2.1rem` (`border-radius: 2px`) cells, wide enough for two-digit ordinals.
+- Displays `2.125rem` (`34px`) circular links (`gap: 0.25rem`) holding the ordinals `01`..`07`. Unreached ordinals rest in `color-mix(in srgb, var(--ink-3) 70%, var(--ink-2) 30%)` (~4.74:1 on paper) and switch to `var(--ink)` via `[data-on]` once that chapter has been scrolled into (the last chapter reached stays lit through the interlude and closing); the chapter under the reading line gets `box-shadow: inset 0 0 0 1px var(--accent)` and `color: var(--accent)` on `[aria-current="step"]`.
+- At `<= 959px`, relocates into the top bar at `right: var(--gutter); top: 2.35rem` as a horizontal row of `clamp(1.85rem, 8vw, 2.25rem) x 2.25rem` (`border-radius: 2px`) cells, wide enough for two-digit ordinals.
 
 ### Story Layout (`src/ui/Story.tsx`)
 
 Every story section (`.hero`, `.chapter`, `.interlude`, `.closing`) shares one two-column CSS grid:
 
-- Columns: `minmax(0, var(--measure)) minmax(0, 1fr)`
+- Columns: `minmax(0, min(var(--measure), 44vw)) minmax(0, 1fr)` (matches `34rem` at `1440px` while leaving room for the slot at `960..1240px`)
 - Column gap: `clamp(2rem, 6vw, 7rem)`
 - Padding: `18svh var(--gutter) 16svh calc(var(--gutter) + var(--rail))`
 - Hero exception: `min-height: 100svh`, `align-content: center`, `padding-top: calc(var(--mast) + 4svh)`, `padding-bottom: 8svh`, larger slot `--slot: min(43vw, 80svh)`.
 - **Text column (column 1):** all headings, prose, figures, and onward links.
-- **Field slot column (column 2):** `.aside` spans `grid-row: 1 / span 24` and contains `.slot`:
-  - `--slot: min(40vw, 72svh)` (square box centered horizontally in column 2)
-  - `position: sticky; top: calc(50svh - var(--slot) / 2 + var(--mast) / 3)`
+- **Field slot column (column 2):** `.aside` spans `grid-row: 1 / span 24` with `container-type: inline-size` and contains `.slot`:
+  - `--slot: min(40vw, 72svh)` and `--slot-fit: min(100cqw, var(--slot))` (square box centered horizontally in column 2, never overflowing the right gutter at intermediate widths)
+  - `position: sticky; top: calc(50svh - var(--slot-fit) / 2 + var(--mast) / 3)`
   - Layout stays 100% in CSS: the scroll director reads each `.slot.getBoundingClientRect()` to place the WebGL scene (`x`, `y`, half-extent `s = min(w, h) / 2`).
 - **DOM order controls mobile flow:** `.slot` sits between `.hero-title` and `.hero-text` in `.hero`, between `.chapter-head` and `.prose` in `.chapter` and `.interlude`, and *after* `.prose` in `.closing`.
 - **Chapter anatomy:** `.period` (accent ordinal `01`..`07` + period label), `h2` title, `.slot`, then `.prose` (`margin-top: 2.25rem`) with body, figures, and an `.onward` row holding one or more Work links. The `garden` interlude (period label `Between chapters`) sits between `ch-6` and `ch-7`, and `ch-7`'s `.prose` ends in the `.tombstone` square.
@@ -153,8 +153,8 @@ Every story section (`.hero`, `.chapter`, `.interlude`, `.closing`) shares one t
 
 - WebGL canvas is parked (`stage.active = false`, CSS hides `.field` via `:root[data-view='work'] .field`).
 - Centered two-column grid: `minmax(0, 17rem) minmax(0, 46rem)`, `column-gap: clamp(2rem, 6vw, 6rem)`, padding `calc(var(--mast) + 3.5rem) var(--gutter) 7rem`.
-- **Sticky sidebar (`.work-side`):** `top: calc(var(--mast) + 2rem)`, real `4:5` portrait (`width: 9rem`, `object-position: 50% 22%`, `border-radius: 3px`), name in Spectral, summary, vertical mono contact/resume list, and link back to Story.
-- **Main column (`.work-main`):** `4.5rem` between sections; section headers (`0.8rem` mono) sit over `1px solid var(--ink)`. Entries carry `scroll-margin-top: calc(var(--mast) + 1rem)`, `1px solid var(--rule)` dividers, `max-width: 40rem` prose/facts, `0.38rem` square `var(--accent)` bullet markers, optional 2-column `.entry-media.n2` image grids, `<dl class="rows">` for experience/education (right-aligned mono dates), `.honors` list, and `11rem` two-column `.tools` grid.
+- **Sticky sidebar (`.work-side`):** `top: calc(var(--mast) + 2rem)`, real `4:5` portrait (`width: 9rem`, `object-position: 50% 22%`, `border-radius: 3px`), name in Spectral, summary, vertical mono contact/resume list, and link back to Story. Disables stickiness below `max-height: 53rem` so the bottom resume links stay reachable on short desktop viewports.
+- **Main column (`.work-main`):** `4.5rem` between sections; section headers (`0.8rem` mono) sit over `1px solid var(--ink)`. Entries carry `scroll-margin-top: calc(var(--mast) + 1rem)`, `1px solid var(--rule)` dividers, `max-width: 40rem` prose/facts (`gap: 0.75rem`, key result phrases weighted at Plex Sans `500` via `.fact-result`), `0.38rem` square `var(--accent)` bullet markers, optional 2-column `.entry-media.n2` image grids, `<dl class="rows">` for experience/education (right-aligned mono dates), `.honors` list, and `11rem` two-column `.tools` grid.
 
 ### Prelude Layout (`src/ui/Prelude.tsx`, placement in `src/ui/prelude-place.ts`)
 
@@ -174,7 +174,7 @@ Every story section (`.hero`, `.chapter`, `.interlude`, `.closing`) shares one t
 
 ### Responsive Breakpoints
 
-- **`<= 959px`:** `--rail: 0rem`; Story collapses to 1 column (`padding: 12svh var(--gutter) 10svh`) with static inline `.slot` (`--slot: min(82vw, 44svh)`, `margin-block: 2rem 0.5rem`). Masthead wraps to two rows with `backdrop-filter: blur(8px)`; Coherence mast switches to `color-mix(in srgb, var(--ground) 92%, transparent)`, while Decoherence's higher-specificity `:root[data-mode='decoherence'] .mast` keeps its `80%`-to-transparent gradient with the blur on top. Work collapses to 1 column with static `.work-side`. `.entry-media.n2` and `.tools > div` collapse to 1 column. `.frag.code` allows wrapping.
+- **`<= 959px`:** `--rail: 0rem`; Story collapses to 1 column (`padding: 12svh var(--gutter) 10svh`) with static inline `.slot` (`--slot: min(82vw, 44svh)`, `margin-block: 2rem 0.5rem`). Masthead wraps to two rows with `backdrop-filter: blur(8px)`; Coherence mast switches to `color-mix(in srgb, var(--ground) 92%, transparent)`, while Decoherence's higher-specificity `:root[data-mode='decoherence'] .mast` keeps its `80%`-to-transparent gradient with the blur on top. Work collapses to 1 column with static `.work-side` (`margin-bottom: 2rem`), a compact `.work-id` row (`5rem` portrait beside the `2rem` name and occupation), and a two-column `.contact` link grid (`min-height: 2.25rem` tap targets) so the first project title opens on the first mobile screen. `.entry-media.n2` and `.tools > div` collapse to 1 column. `.frag.code` allows wrapping.
 - **`< 760px`:** the prelude forces stacked field-above-text composition.
 
 ---
@@ -275,7 +275,7 @@ A raster/photo scene requires four touchpoints beyond a drawn scene:
 
 - **One director (`useDirector` in `src/ui/Story.tsx`):** a single scroll handler picks the region (prelude, seam, or chapters), writes `stage` once per frame, and sets the ground through `applyMode()` (`src/ui/route.ts`), which writes `data-mode` and `<meta name="theme-color">` only on a change. At mount it calls `whenReady` for `avatar`, `loop`, and `portrait` in `light` and `portrait` in `ink`, so the seam never turns toward an unloaded layer.
 - **Seam (`.cohere-seam`):** progress `u = (vh - seam.top) / (seam.height + vh - rest)`, where `rest` is the scroll padding under the mast, runs from `0` as the seam enters the bottom of the screen to `1` as the hero comes to rest at `#story`.
-  - The last line's scene (`loop`) gathers into `portrait` with `mix = smooth(u / 0.44)` at the hero slot's rest position (the live slot rect, moved up by `heroTop - rest`), while `agitation = 0.16 * (1 - mix)` and `settle = smooth(u / 0.46)` calm the optics. The prelude stage unpins and its last line scrolls away above.
+  - The last line's scene (`loop`) gathers into `portrait` with `mix = smooth(u / 0.44)` at the hero slot's rest position (the live slot rect, moved up by `heroTop - rest`), while `agitation = 0.16 * (1 - mix)` and `settle = smooth(u / 0.46)` calm the optics. The prelude stage unpins and its last line scrolls away above. Below `960px` (when WebGL is active), `.hero-title` is held at its resting position (`translate3d(0, rest - heroTop, 0)`) and fades in across `u = 0.58..0.74`, keeping it clear of the settling portrait until landing clears the transform.
   - At `u >= 0.5` the ground turns to paper, the look to `ink`, the mark to `∃`, and the rail fades in. Scrolling back turns it dark again below `u = 0.44` (hysteresis, so a scroll that stops on the line doesn't flicker).
   - Past `u = 1` the chapter logic takes over with `portrait` at the live hero slot, which is where the seam left it.
 - **Deep links:** a hash in the URL (`#story`, `#ch-N`, `#garden`) is applied by `index.html` before paint (paper) and scrolled to in a layout effect in `App.tsx`, which runs before the director first measures, so a deep link never flashes the dark ground.

@@ -41,12 +41,20 @@ function useDirector(reduced: boolean, onChange: (active: number, reached: numbe
   useEffect(() => {
     const sections = Array.from(document.querySelectorAll<HTMLElement>('[data-scene]'))
     const slots = sections.map((s) => s.querySelector('.slot') ?? s)
+    const heroTitle = sections[0]?.querySelector<HTMLElement>('.hero-title') ?? null
     const heads = Array.from(document.querySelectorAll<HTMLElement>('.chapter'))
     const pre = document.querySelector<HTMLElement>('.prelude')
     const preStage = pre?.querySelector<HTMLElement>('.prelude-stage') ?? null
     const seam = document.querySelector<HTMLElement>('.cohere-seam')
     const frags = pre ? Array.from(pre.querySelectorAll<HTMLElement>('.frag')) : []
     if (!sections.length) return
+
+    const clearHeroTitle = () => {
+      if (!heroTitle) return
+      heroTitle.style.transform = ''
+      heroTitle.style.opacity = ''
+      heroTitle.style.visibility = ''
+    }
 
     stage.active = true
     // Upload the layers the seam turns between before anyone gets there.
@@ -100,6 +108,7 @@ function useDirector(reduced: boolean, onChange: (active: number, reached: numbe
         // comes to rest under the mast.
         const u = Math.min(1, Math.max(0, (vh - sr.top) / (sr.height + vh - rest)))
         if (u <= 0) {
+          clearHeroTitle()
           if (preStage) {
             preStage.style.opacity = ''
             preStage.style.visibility = ''
@@ -119,6 +128,17 @@ function useDirector(reduced: boolean, onChange: (active: number, reached: numbe
             preStage.style.opacity = op.toFixed(3)
             preStage.style.visibility = op <= 0.01 ? 'hidden' : ''
           }
+          // On narrow screens the portrait sits under the title, so hold the
+          // title at its resting position and fade it in above the portrait
+          // instead of scrolling it across the face.
+          if (heroTitle && vw < 960 && document.documentElement.dataset.gl !== 'off') {
+            const titleOp = smooth((u - 0.58) / 0.16)
+            heroTitle.style.transform = `translate3d(0, ${(rest - heroTop).toFixed(2)}px, 0)`
+            heroTitle.style.opacity = titleOp.toFixed(3)
+            heroTitle.style.visibility = titleOp <= 0.01 ? 'hidden' : ''
+          } else {
+            clearHeroTitle()
+          }
           // The last line's scene gathers into the portrait where the hero's
           // slot will be at rest, and holds there while the hero rises to it.
           const k = smooth(u / 0.44)
@@ -136,6 +156,8 @@ function useDirector(reduced: boolean, onChange: (active: number, reached: numbe
         invalidate()
         return
       }
+
+      clearHeroTitle()
 
       if (preStage) {
         preStage.style.opacity = reduced ? '' : '0'
@@ -205,6 +227,7 @@ function useDirector(reduced: boolean, onChange: (active: number, reached: numbe
     update()
 
     return () => {
+      clearHeroTitle()
       removeEventListener('scroll', queue)
       removeEventListener('resize', onResize)
       ro.disconnect()

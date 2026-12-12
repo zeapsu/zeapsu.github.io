@@ -9,6 +9,28 @@ import { hrefFor, intercept, type Go } from './route'
 // The work view: a plain, fast record for someone arriving from a CV. No
 // field, no scroll effects; the real photograph and the facts.
 
+// Result phrases rendered in Plex Sans 500 so technical evidence scans cleanly.
+const RESULT_RE =
+  /(161 s to 85\.6 ms|bit-identical output|2e-16 error|61 MB to about 6 MB RSS|5\.6% median gap|0\.02%|0\.487 unprotected to 0\.846 \(36 percentage points\))/g
+
+function FactText({ text }: { text: string }) {
+  const parts = text.split(RESULT_RE)
+  if (parts.length === 1) return <>{text}</>
+  return (
+    <>
+      {parts.map((part, i) =>
+        i % 2 === 1 ? (
+          <strong className="fact-result" key={i}>
+            {part}
+          </strong>
+        ) : (
+          part
+        ),
+      )}
+    </>
+  )
+}
+
 export function Entry({ e }: { e: WorkEntry }) {
   return (
     <article className="entry" id={e.id}>
@@ -19,7 +41,9 @@ export function Entry({ e }: { e: WorkEntry }) {
       <p className="summary">{e.summary}</p>
       <ul className="facts">
         {e.facts.map((f) => (
-          <li key={f}>{f}</li>
+          <li key={f}>
+            <FactText text={f} />
+          </li>
         ))}
       </ul>
       {(e.links || e.note) && (
@@ -128,9 +152,13 @@ export function Work({ go }: { go: Go }) {
   return (
     <div className="work">
       <aside className="work-side">
-        <img className="work-portrait" src={p.src} alt={p.alt} width={p.w} height={p.h} />
-        <h1>{site.name}</h1>
-        <p className="work-line">{intro.line}</p>
+        <div className="work-id">
+          <img className="work-portrait" src={p.src} alt={p.alt} width={p.w} height={p.h} />
+          <div className="work-id-text">
+            <h1>{site.name}</h1>
+            <p className="work-line">{intro.line}</p>
+          </div>
+        </div>
         <p className="work-body">{intro.body}</p>
         <Contact />
         <p className="onward">
