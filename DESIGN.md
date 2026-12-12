@@ -129,7 +129,7 @@ Global layout tokens and root rules in `src/index.css`:
 - Hidden on the dark ground (`opacity: 0; visibility: hidden; pointer-events: none`, so its links also leave the tab order) and fades in (`0.6s`) once the story turns to paper.
 - Fixed vertical rail (`z-index: 21`, `left: clamp(0.5rem, 1.6vw, 1.5rem)`, `top: 50%; transform: translateY(-50%)`, `font: 400 0.82rem / 1 var(--mono)`), inside `--rail: 2.75rem`.
 - Displays `2.125rem` (`34px`) circular links (`gap: 0.25rem`) holding the ordinals `01`..`07`. Unreached ordinals rest in `color-mix(in srgb, var(--ink-3) 70%, var(--ink-2) 30%)` (~4.74:1 on paper) and switch to `var(--ink)` via `[data-on]` once that chapter has been scrolled into (the last chapter reached stays lit through the interlude and closing); the chapter under the reading line gets `box-shadow: inset 0 0 0 1px var(--accent)` and `color: var(--accent)` on `[aria-current="step"]`.
-- At `<= 959px`, relocates into the top bar at `right: var(--gutter); top: 2.35rem` as a horizontal row of `clamp(1.85rem, 8vw, 2.25rem) x 2.25rem` (`border-radius: 2px`) cells, wide enough for two-digit ordinals.
+- At `<= 959px`, relocates into the top bar at `right: var(--gutter); top: 2.35rem` as a horizontal row of `clamp(1.7rem, 8vw, 2.25rem) x 2.25rem` (`border-radius: 2px`) cells, wide enough for two-digit ordinals without colliding with `Work` at `320px`.
 
 ### Story Layout (`src/ui/Story.tsx`)
 
@@ -174,7 +174,7 @@ Every story section (`.hero`, `.chapter`, `.interlude`, `.closing`) shares one t
 
 ### Responsive Breakpoints
 
-- **`<= 959px`:** `--rail: 0rem`; Story collapses to 1 column (`padding: 12svh var(--gutter) 10svh`) with static inline `.slot` (`--slot: min(82vw, 44svh)`, `margin-block: 2rem 0.5rem`). Masthead wraps to two rows with `backdrop-filter: blur(8px)`; Coherence mast switches to `color-mix(in srgb, var(--ground) 92%, transparent)`, while Decoherence's higher-specificity `:root[data-mode='decoherence'] .mast` keeps its `80%`-to-transparent gradient with the blur on top. Work collapses to 1 column with static `.work-side` (`margin-bottom: 2rem`), a compact `.work-id` row (`5rem` portrait beside the `2rem` name and occupation), and a two-column `.contact` link grid (`min-height: 2.25rem` tap targets) so the first project title opens on the first mobile screen. `.entry-media.n2` and `.tools > div` collapse to 1 column. `.frag.code` allows wrapping.
+- **`<= 959px`:** `--rail: 0rem`; Story collapses to 1 column (`padding: 12svh var(--gutter) 10svh`) with static inline `.slot` (`--slot: min(82vw, 44svh)`, `margin-block: 2rem 0.5rem`). Masthead wraps to two rows with `backdrop-filter: blur(8px)`; Coherence mast switches to `color-mix(in srgb, var(--ground) 92%, transparent)`, while Decoherence's higher-specificity `:root[data-mode='decoherence'] .mast` keeps its `80%`-to-transparent gradient with the blur on top. Work collapses to 1 column with static `.work-side` (`margin-bottom: 2rem`), a compact `.work-id` row (`5rem` portrait beside the `2rem` name and occupation), and a two-column `.contact` link grid (`min-height: 2.25rem` tap targets) so the first project title opens on the first `390x844` mobile screen. `.entry-media.n2` and `.tools > div` collapse to 1 column. `.frag.code` allows wrapping.
 - **`< 760px`:** the prelude forces stacked field-above-text composition.
 
 ---

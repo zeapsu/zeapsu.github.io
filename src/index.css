@@ -1010,7 +1010,7 @@ main:focus {
   }
 
   .register a {
-    width: clamp(1.85rem, 8vw, 2.25rem);
+    width: clamp(1.7rem, 8vw, 2.25rem);
     height: 2.25rem;
     border-radius: 2px;
   }
